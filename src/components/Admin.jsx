@@ -18,13 +18,14 @@ import {
   ToggleLeft, ToggleRight, Check, AlertCircle, Layers,
   RefreshCw, ChevronLeft, ChevronRight, Home,
   Search, Film, FileImage, Layout, LogOut, Upload, Link,
-  Percent, Tag, Palette, SlidersHorizontal
+  Percent, Tag, Palette, SlidersHorizontal, ShoppingBag
 } from 'lucide-react';
 import { MOCK_PRODUCTS, WHATSAPP_NUMBER } from '../lib/data';
 import {
   patchProduct, deleteProduct as deleteProductFromFirebase,
-  createProduct, uploadToCloudinary, subscribeProducts, saveConfigToFirebase, getConfigFromFirebase,
+  createProduct, uploadToCloudinary, subscribeProducts, saveConfigToFirebase, getConfigFromFirebase, subscribeOrders,
 } from '../lib/firebase';
+import OrdersSection from './AdminOrders';
 import { getAppAuth } from '../lib/auth';
 
 
@@ -865,7 +866,7 @@ function ProductsSection({ products, setProducts, onToast, initialFilter = 'all'
 }
 
 // ─── DASHBOARD ─────────────────────────────────────────────
-function Dashboard({ products, config, onNavigate, onImportMock, onCSVImport, importing, importDone }) {
+function Dashboard({ products, pendingOrders = 0, config, onNavigate, onImportMock, onCSVImport, importing, importDone }) {
   const total     = products.length;
   const visible   = products.filter(p=>p.visible).length;
   const offers    = products.filter(p=>p.inOffer).length;
@@ -892,6 +893,17 @@ function Dashboard({ products, config, onNavigate, onImportMock, onCSVImport, im
         <h2 className="text-xl font-bold text-gray-900 mb-1">Inicio</h2>
         <p className="text-sm text-gray-400">Bienvenida al panel de GLAM Cosmetic ✨</p>
       </div>
+
+      {/* Pedidos pendientes */}
+      <button onClick={()=>onNavigate('orders')}
+        className="w-full flex items-center gap-4 rounded-2xl p-5 text-left bg-gradient-to-r from-[#D2006E] to-[#9B0057] text-white shadow-md hover:shadow-lg transition-shadow">
+        <span className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0"><ShoppingBag size={22}/></span>
+        <span className="flex-1">
+          <span className="block text-2xl font-bold leading-none">{pendingOrders}</span>
+          <span className="block text-sm text-white/85 mt-1">{pendingOrders === 1 ? 'pedido pendiente de confirmar' : 'pedidos pendientes de confirmar'}</span>
+        </span>
+        <span className="text-sm font-semibold flex items-center gap-1">Ver pedidos <ChevronRight size={16}/></span>
+      </button>
 
       {/* Stats — clickeables */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -1011,6 +1023,7 @@ function Dashboard({ products, config, onNavigate, onImportMock, onCSVImport, im
 // ─── ADMIN ROOT ────────────────────────────────────────────
 const MAIN_TABS = [
   { id: 'dashboard',  label: 'Inicio',     icon: Home    },
+  { id: 'orders',     label: 'Pedidos',    icon: ShoppingBag },
   { id: 'products',   label: 'Productos',  icon: Package },
   { id: 'categories', label: 'Categorías', icon: Grid    },
 ];
@@ -1027,6 +1040,16 @@ export default function Admin() {
   const [dirty,        setDirty]        = useState(false);
   const [importDone,   setImportDone]   = useState(() => !!localStorage.getItem(IMPORT_KEY));
   const [importing,    setImporting]    = useState(false);
+  const [orders,       setOrders]       = useState([]);
+  const [loadingOrders,setLoadingOrders]= useState(true);
+  const [ordersError,  setOrdersError]  = useState('');
+  const pendingOrders = orders.filter(o => (o.status || 'pending') === 'pending').length;
+
+  // Pedidos en tiempo real
+  useEffect(() => subscribeOrders(
+    data => { setOrders(data); setLoadingOrders(false); setOrdersError(''); },
+    err  => { setOrdersError(err?.code || 'error'); setLoadingOrders(false); }
+  ), []);
 
   // Suscripción en tiempo real a Firebase
   useEffect(() => {
@@ -1171,6 +1194,7 @@ const handleSave = async () => {
                 className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all
                   ${activeTab === t.id ? 'bg-[#D2006E] text-white shadow-sm' : 'text-gray-600 hover:bg-pink-50 hover:text-[#D2006E]'}`}>
                 <I size={13}/>{t.label}
+                {t.id === 'orders' && pendingOrders > 0 && <span className={`min-w-5 h-5 px-1 rounded-full text-[11px] font-bold flex items-center justify-center ${activeTab === t.id ? 'bg-white text-[#D2006E]' : 'bg-[#D2006E] text-white'}`}>{pendingOrders}</span>}
               </button>
             );})}
           </nav>
@@ -1204,7 +1228,9 @@ const handleSave = async () => {
             <button key={t.id} onClick={() => setActiveTab(t.id)}
               className={`flex-1 flex flex-col items-center py-2.5 gap-0.5 text-[12px] md:text-[10px] font-bold transition-colors
                 ${activeTab === t.id ? 'text-[#D2006E] border-t-2 border-[#D2006E]' : 'text-gray-400'}`}>
-              <I size={16}/>{t.label}
+              <span className="relative"><I size={16}/>
+                {t.id === 'orders' && pendingOrders > 0 && <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-[#D2006E] text-white text-[10px] font-bold flex items-center justify-center">{pendingOrders}</span>}
+              </span>{t.label}
             </button>
           );})}
         </div>
@@ -1212,7 +1238,7 @@ const handleSave = async () => {
 
       {/* ── CONTENIDO ── */}
       <main className="max-w-5xl mx-auto px-4 md:px-8 py-6 md:py-8">
-        {loadingProds && activeTab !== 'dashboard' ? (
+        {loadingProds && activeTab !== 'dashboard' && activeTab !== 'orders' ? (
           <div className="flex items-center justify-center py-32">
             <svg className="animate-spin w-7 h-7 text-[#D2006E]" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
@@ -1221,7 +1247,8 @@ const handleSave = async () => {
           </div>
         ) : (
           <div key={activeTab} className="glam-fade">
-            {activeTab === 'dashboard'  && <Dashboard products={products} config={config} onNavigate={handleNavigate} onImportMock={handleImportMock} onCSVImport={handleCSVImport} importing={importing} importDone={importDone}/>}
+            {activeTab === 'dashboard'  && <Dashboard products={products} pendingOrders={pendingOrders} config={config} onNavigate={handleNavigate} onImportMock={handleImportMock} onCSVImport={handleCSVImport} importing={importing} importDone={importDone}/>}
+            {activeTab === 'orders'     && <OrdersSection orders={orders} loading={loadingOrders} error={ordersError} onToast={showToast}/>}
             {activeTab === 'products'   && <ProductsSection products={products} setProducts={setProducts} onToast={showToast} initialFilter={activeFilter}/>}
             {activeTab === 'categories' && <CategoriesSection config={config} onChange={handleChange}/>}
           </div>

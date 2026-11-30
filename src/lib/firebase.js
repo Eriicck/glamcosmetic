@@ -77,21 +77,54 @@ export async function patchProduct(firebaseId, fields) {
   });
 }
 
-// ── ÓRDENES ────────────────────────────────────────────────
-export async function saveOrder({ form, cart, total }) {
-  const ref = await addDoc(collection(db, 'orders'), {
-    client:    { nombre: form.nombre, apellido: form.apellido, email: form.email || null, telefono: form.telefono || null },
+// ── PEDIDOS ────────────────────────────────────────────────
+// Código corto y legible para identificar el pedido (va también en el WhatsApp)
+export function newOrderCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sin 0/O ni 1/I para evitar confusiones
+  const rnd = new Uint32Array(6);
+  if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(rnd);
+  else for (let i = 0; i < rnd.length; i++) rnd[i] = Math.floor(Math.random() * 1e9);
+  return 'GLAM-' + Array.from(rnd, n => chars[n % chars.length]).join('');
+}
+
+// Guarda el pedido con su código como ID (se crea desde el checkout, sin sesión)
+export async function saveOrder({ code, form, cart, total, unitPrice }) {
+  await setDoc(doc(db, 'orders', code), {
+    code,
+    client:    { nombre: form.nombre.trim(), apellido: form.apellido.trim(), email: form.email?.trim() || null, telefono: form.telefono?.trim() || null },
     metodo:    form.metodo,
     direccion: form.metodo === 'shipping'
-      ? { direccion: form.direccion, ciudad: form.ciudad, estado: form.estado || null }
+      ? { direccion: form.direccion.trim(), ciudad: form.ciudad.trim(), estado: form.estado?.trim() || null }
       : null,
-    notas:     form.notas || null,
-    items:     cart.map(i => ({ id: i.id, name: i.name, brand: i.brand, price: i.price, quantity: i.quantity, image: i.image })),
-    total,
+    notas:     form.notas?.trim() || null,
+    items:     cart.map(i => ({
+      id: i.id, name: i.name, brand: i.brand || null, image: i.image || null,
+      quantity: i.quantity,
+      price: unitPrice ? unitPrice(i) : Number(i.price),   // precio cobrado (con oferta)
+      listPrice: Number(i.price),                          // precio normal
+    })),
+    total:     Math.round(total * 100) / 100,
     status:    'pending',
     createdAt: serverTimestamp(),
   });
-  return ref.id;
+  return code;
+}
+
+// Pedidos en tiempo real (solo con sesión del Admin)
+export function subscribeOrders(onUpdate, onError) {
+  const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
+  return onSnapshot(q,
+    snap => onUpdate(snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }))),
+    err  => { console.error('subscribeOrders:', err); onError?.(err); }
+  );
+}
+
+export async function updateOrderStatus(id, status) {
+  await updateDoc(doc(db, 'orders', id), { status, updatedAt: serverTimestamp() });
+}
+
+export async function deleteOrder(id) {
+  await deleteDoc(doc(db, 'orders', id));
 }
 
 // ── CONFIG VISUAL — guardar en Firebase ────────────────────

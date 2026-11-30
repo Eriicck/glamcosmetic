@@ -40,3 +40,27 @@ public/img/         Fotos del sitio (WebP)
   (HTML listo para Google y carga rápida).
 - **En el navegador**, la portada y los productos se actualizan solos con lo último guardado
   en el Admin, sin necesidad de volver a publicar.
+
+## Pedidos (historial en el Admin)
+
+Cada pedido que se envía por WhatsApp desde el checkout también se guarda en Firebase
+(colección `orders`) con un código como `GLAM-7KQ4ZP`, que aparece en el mensaje de WhatsApp.
+En el Admin, la pestaña **Pedidos** permite verlos, cambiar su estado, escribir a la clienta,
+eliminarlos y descargarlos en CSV (se abre con Excel).
+
+Si el Admin muestra *"No se pudieron leer los pedidos"* o los pedidos nuevos no aparecen,
+hay que ajustar las reglas en **Firebase Console → Firestore Database → Reglas**,
+agregando este bloque dentro de `match /databases/{database}/documents { … }`
+(sin borrar las reglas que ya existen):
+
+```
+match /orders/{orderId} {
+  // Cualquier clienta puede CREAR su pedido (solo como "pendiente")…
+  allow create: if request.resource.data.status == 'pending'
+                && request.resource.data.items is list
+                && request.resource.data.items.size() > 0
+                && request.resource.data.items.size() <= 100;
+  // …pero solo el Admin (con sesión) puede verlos, cambiarlos o borrarlos.
+  allow read, update, delete: if request.auth != null;
+}
+```
