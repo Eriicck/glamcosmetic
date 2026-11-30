@@ -4,6 +4,7 @@ import SiteHeader from './SiteHeader';
 import { DEFAULT_CONFIG, LS_KEY, prepareConfig } from '../lib/siteConfig';
 import { getConfigLite } from '../lib/configLite';
 import { altFor, IMG } from '../lib/images';
+import { WHATSAPP_NUMBER, WHATSAPP_DISPLAY } from '../lib/data';
 
 const BRANDS = [
   'ABIB','ANUA','COSRX','BEAUTY OF JOSEON','INNISFREE','CLIO',
@@ -384,7 +385,7 @@ export default function Home({ initialConfig }) {
           <div className="glam-reveal glam-reveal-d2">
             <p className="text-white text-xs tracking-[0.2em] uppercase font-bold mb-4">Contacto</p>
             <ul className="space-y-2 text-sm">
-              {general?.whatsapp && <li><a href={`https://wa.me/${general.whatsapp}`} target="_blank" rel="noreferrer" className="hover:text-[#FF4DA6] transition-colors">WhatsApp disponible</a></li>}
+              <li><a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer" className="hover:text-[#FF4DA6] transition-colors">WhatsApp {WHATSAPP_DISPLAY}</a></li>
               <li>Envío a domicilio</li><li>Retiro en tienda</li>
             </ul>
             <p className="mt-5 flex items-center gap-2 text-xs"><MapPin size={14} className="text-[#FF4DA6] flex-shrink-0"/>Venezuela</p>

@@ -20,7 +20,7 @@ import {
   Search, Film, FileImage, Layout, LogOut, Upload, Link,
   Percent, Tag, Palette, SlidersHorizontal, ShoppingBag
 } from 'lucide-react';
-import { MOCK_PRODUCTS, WHATSAPP_NUMBER } from '../lib/data';
+import { MOCK_PRODUCTS, WHATSAPP_DISPLAY } from '../lib/data';
 import {
   patchProduct, deleteProduct as deleteProductFromFirebase,
   createProduct, uploadToCloudinary, subscribeProducts, saveConfigToFirebase, getConfigFromFirebase, subscribeOrders,
@@ -429,8 +429,8 @@ function SettingsDrawer({ isOpen, onClose, config, onChange }) {
           {/* ── GENERAL ── */}
           {tab === 'general' && (
             <div className={S.card + ' space-y-5'}>
-              <Field label="WhatsApp (solo números con código de país)" hint="Ej: 584127398463 → +58 412 739 8463">
-                <input className={S.input} value={g.whatsapp||''} onChange={e=>uGen('whatsapp',e.target.value)} placeholder="584127398463"/>
+              <Field label="WhatsApp de la tienda" hint="Es el número que usan el checkout, el botón flotante y el pie de página. Para cambiarlo, pídelo en el código (src/lib/data.js).">
+                <input className={S.input + ' bg-gray-50 text-gray-500 cursor-not-allowed'} value={WHATSAPP_DISPLAY} readOnly aria-readonly="true"/>
               </Field>
               <div className="grid grid-cols-2 gap-4">
                 <Field label="Instagram URL"><input className={S.input} value={g.instagramUrl||''} onChange={e=>uGen('instagramUrl',e.target.value)} placeholder="https://instagram.com/..."/></Field>
