@@ -36,3 +36,10 @@
   for = "/site.webmanifest"
   [headers.values]
     Content-Type = "application/manifest+json; charset=utf-8"
+
+# Productos nuevos (creados después de publicar): si /products/<nombre-id>/ no existe todavía
+# como página, se muestra el respaldo que busca el producto en Firebase.
+[[redirects]]
+  from = "/products/*"
+  to = "/products/ver/index.html"
+  status = 200

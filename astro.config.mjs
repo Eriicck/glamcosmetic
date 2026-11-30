@@ -10,7 +10,7 @@ export default defineConfig({
   compressHTML: true,
   integrations: [
     react(),
-    sitemap({ filter: page => !page.includes('/admin') && !page.includes('/checkout') }),
+    sitemap({ filter: page => !page.includes('/admin') && !page.includes('/checkout') && !page.includes('/products/ver/') }),
   ],
   vite: {
     plugins: [tailwindcss()],

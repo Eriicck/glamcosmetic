@@ -1,0 +1,50 @@
+---
+// Una página por producto, generada con los productos que hay en Firebase al publicar.
+import Layout from '../../layouts/Layout.astro';
+import ProductPage from '../../components/ProductPage.jsx';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { loadProducts } from '../../lib/buildData';
+import { productSlug, productUrl } from '../../lib/slug';
+import { unitPrice } from '../../lib/cart';
+
+export async function getStaticPaths() {
+  const products = await loadProducts();
+  return products.map(product => {
+    const related = products
+      .filter(p => p.id !== product.id && (p.category || '').toLowerCase() === (product.category || '').toLowerCase())
+      .concat(products.filter(p => p.id !== product.id && (p.category || '').toLowerCase() !== (product.category || '').toLowerCase()))
+      .slice(0, 4);
+    return { params: { slug: productSlug(product) }, props: { product, related } };
+  });
+}
+
+const { product, related } = Astro.props;
+const site = import.meta.env.SITE;
+const price = unitPrice(product);
+const title = `${product.name}${product.brand ? ' – ' + product.brand : ''} | GLAM Cosmetic`;
+const description = (product.description?.trim() || `${product.brand ? product.brand + ' ' : ''}${product.name}. Maquillaje y skincare original en GLAM Cosmetic. Pide por WhatsApp.`).slice(0, 160);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: product.name,
+  brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
+  image: [product.image, ...(product.images || [])].filter(Boolean),
+  description: product.description || undefined,
+  sku: product.id,
+  category: product.category || undefined,
+  offers: {
+    '@type': 'Offer',
+    url: new URL(productUrl(product), site).href,
+    priceCurrency: 'USD',
+    price: price.toFixed(2),
+    availability: product.stock === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+    itemCondition: 'https://schema.org/NewCondition',
+  },
+};
+---
+<Layout title={title} description={description} image={product.image || undefined} preloadImage={product.image || undefined} withWhatsApp={false}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <ProductPage client:load initialProduct={product} related={related} siteUrl={site} />
+  <SiteFooter />
+</Layout>

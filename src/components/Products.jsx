@@ -4,9 +4,10 @@ import {
   Plus, Minus, ChevronLeft, ChevronRight, Star, WifiOff, RefreshCw, MessageCircle
 } from 'lucide-react';
 import SiteHeader from './SiteHeader';
+import ProductCard from './ProductCard';
 import { subscribeProducts } from '../lib/firebase';
 import { WHATSAPP_NUMBER } from '../lib/data';
-import { addToCart, unitPrice } from '../lib/cart';
+import { unitPrice } from '../lib/cart';
 
 const lower = v => String(v || '').trim().toLowerCase();
 const createdSecs = p => p.createdAt?.seconds ?? p.createdAt?._seconds ?? 0;
@@ -31,171 +32,6 @@ function Accordion({ title, children, defaultOpen = false }) {
   );
 }
 
-// ── Modal de producto ──────────────────────────────────────
-// ✅ Centrado en mobile (no bottom-sheet)
-// ✅ Máximo 90dvh
-// ✅ Bloquea scroll del fondo mientras está abierto
-function ProductModal({ product, onClose, onAddToCart }) {
-  const [qty, setQty]           = useState(1);
-  const [activeImg, setActiveImg] = useState(0);
-
-  useEffect(() => {
-    if (product) { setQty(1); setActiveImg(0); }
-  }, [product]);
-
-  // Bloquear scroll del fondo cuando el modal está abierto
-  useEffect(() => {
-    if (product) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => { document.body.style.overflow = ''; };
-  }, [product]);
-
-  if (!product) return null;
-
-  const images   = (product.images?.length > 0) ? product.images : [product.image].filter(Boolean);
-  const hasOffer = product.inOffer && product.offerPrice && Number(product.offerPrice) < Number(product.price);
-  const pct      = hasOffer ? Math.round((1 - Number(product.offerPrice) / Number(product.price)) * 100) : 0;
-
-  return (
-    // ✅ items-center en todas las pantallas → modal centrado verticalmente
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6" role="dialog" aria-modal="true" aria-label={product.name}>
-      <div className="glam-fade fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose}/>
-
-      {/* ✅ max-h-[90dvh] y rounded-2xl en todas las pantallas */}
-      <div className="glam-pop relative w-full md:max-w-3xl bg-white rounded-2xl overflow-hidden shadow-2xl"
-        style={{ maxHeight: '90dvh', overflowY: 'auto' }}>
-
-        {/* Botón cerrar */}
-        <button onClick={onClose} aria-label="Cerrar"
-          className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-gray-100 transition-colors shadow-sm">
-          <X size={17} className="text-gray-600"/>
-        </button>
-
-        <div className="grid md:grid-cols-2">
-          {/* Imagen */}
-          <div className="relative bg-[#FDF4F8]" style={{aspectRatio:'1'}}>
-            <img src={images[activeImg]} alt={`${product.brand ? product.brand + ' – ' : ''}${product.name}`} className="w-full h-full object-cover object-center"/>
-            {images.length > 1 && (
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-                {images.map((_,i) => (
-                  <button key={i} aria-label={`Ver foto ${i+1}`} onClick={() => setActiveImg(i)}
-                    className="h-1.5 rounded-full transition-all duration-300"
-                    style={{width:i===activeImg?'24px':'6px',background:i===activeImg?'#D2006E':'rgba(210,0,110,0.25)'}}/>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Info */}
-          <div className="p-6 md:p-8 flex flex-col justify-between">
-            <div>
-              <span className="text-[12px] md:text-[10px] font-bold text-[#D2006E] tracking-widest uppercase">{product.brand}</span>
-              <h2 className="text-xl md:text-2xl font-bold text-gray-900 mt-2 leading-snug"
-                style={{fontFamily:"'Playfair Display',serif"}}>{product.name}</h2>
-              <div className="flex items-center gap-2 mt-2">
-                <div className="flex">
-                  {[...Array(5)].map((_,i) => (
-                    <Star key={i} size={11} className={i<Math.floor(product.rating||4)?'fill-[#D2006E] text-[#D2006E]':'fill-gray-200 text-gray-200'}/>
-                  ))}
-                </div>
-                <span className="text-xs text-gray-400">({product.reviews||0})</span>
-              </div>
-              <div className="flex items-baseline gap-3 mt-4 flex-wrap">
-                {hasOffer ? (
-                  <>
-                    <p className="text-2xl font-bold text-[#D2006E]">${Number(product.offerPrice).toFixed(2)} <span className="text-sm font-normal text-gray-400">USD</span></p>
-                    <p className="text-base text-gray-400 line-through">${Number(product.price).toFixed(2)}</p>
-                    <span className="text-[12px] md:text-[10px] font-bold bg-[#D2006E] text-white px-2 py-0.5 rounded-full uppercase">-{pct}%</span>
-                  </>
-                ) : (
-                  <p className="text-2xl font-bold text-gray-900">${Number(product.price).toFixed(2)} <span className="text-sm font-normal text-gray-400">USD</span></p>
-                )}
-              </div>
-              <p className="text-sm text-gray-500 mt-4 leading-relaxed">
-                {product.description||'Producto de belleza premium. Calidad garantizada para que luzcas increíble.'}
-              </p>
-              {product.hasTon && product.tonValue && (
-                <div className="mt-3 inline-flex items-center gap-2 bg-pink-50 text-[#D2006E] text-xs font-semibold px-3 py-1 rounded-full">
-                  💄 Tono: {product.tonValue}
-                </div>
-              )}
-            </div>
-
-            <div className="mt-6 space-y-3">
-              <div className="flex items-center gap-4">
-                <div className="flex items-center border border-pink-200 rounded-lg h-10 overflow-hidden">
-                  <button onClick={() => setQty(q=>Math.max(1,q-1))} className="px-3 text-gray-500 hover:bg-pink-50 h-full transition-colors flex items-center"><Minus size={14}/></button>
-                  <span className="w-8 text-center text-sm font-bold">{qty}</span>
-                  <button onClick={() => setQty(q=>q+1)} className="px-3 text-gray-500 hover:bg-pink-50 h-full transition-colors flex items-center"><Plus size={14}/></button>
-                </div>
-                {product.stock !== false
-                  ? <span className="text-xs text-green-600 font-semibold">● En stock</span>
-                  : <span className="text-xs text-red-400 font-semibold">● Sin stock</span>}
-              </div>
-              <button disabled={product.stock===false}
-                onClick={() => { if(product.stock!==false){onAddToCart(product,qty);onClose();} }}
-                className={`w-full text-white py-3.5 text-sm font-bold tracking-widest rounded-xl transition-all duration-300 shadow-md flex items-center justify-center gap-2
-                  ${product.stock!==false?'bg-[#D2006E] hover:bg-[#E5108A]':'bg-gray-200 text-gray-400 cursor-not-allowed'}`}>
-                <ShoppingCart size={16} strokeWidth={1.5}/>
-                {product.stock!==false?'Agregar al carrito':'Sin stock'}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ProductCard({ product, index = 0, onAddToCart, onOpenModal }) {
-  const hasOffer = product.inOffer && product.offerPrice && Number(product.offerPrice) < Number(product.price);
-  const pct = hasOffer ? Math.round((1-Number(product.offerPrice)/Number(product.price))*100) : 0;
-  return (
-    <div className={`glam-reveal glam-reveal-d${(index % 4) + 1} group flex flex-col cursor-pointer`} onClick={() => onOpenModal(product)}
-      role="button" tabIndex={0} aria-label={`Ver ${product.name}`} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpenModal(product); } }}>
-      <div className="relative overflow-hidden rounded-card bg-[#FDF4F8] mb-3 ring-1 ring-pink-100/70 group-hover:shadow-xl group-hover:shadow-pink-200/40 transition-shadow duration-500" style={{aspectRatio:'4/5'}}>
-        {product.image
-          ? <img src={product.image} alt={product.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy"/>
-          : <div className="w-full h-full flex items-center justify-center text-gray-300"><ShoppingCart size={32} strokeWidth={1}/></div>}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"/>
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-          {hasOffer  && <span className="text-[11px] md:text-[10px] font-bold bg-[#D2006E] text-white px-2 py-0.5 rounded-full uppercase tracking-wider">-{pct}%</span>}
-          {product.lowStock && <span className="text-[11px] md:text-[10px] font-bold bg-amber-400 text-white px-2 py-0.5 rounded-full uppercase">Poco stock</span>}
-          {product.stock===false && <span className="text-[11px] md:text-[10px] font-bold bg-gray-400 text-white px-2 py-0.5 rounded-full uppercase">Agotado</span>}
-        </div>
-        {/* Celular: botón redondo siempre visible */}
-        {product.stock!==false && (
-          <button onClick={e=>{e.stopPropagation();onAddToCart(product,1);}} aria-label={`Agregar ${product.name} al carrito`}
-            className="[@media(hover:hover)]:hidden absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-white/95 text-[#D2006E] shadow-md flex items-center justify-center active:scale-95 transition-transform">
-            <Plus size={18}/>
-          </button>
-        )}
-        <div className="[@media(hover:none)]:hidden absolute bottom-3 left-3 right-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
-          <button disabled={product.stock===false}
-            onClick={e=>{e.stopPropagation();if(product.stock!==false)onAddToCart(product,1);}}
-            className={`w-full py-2.5 text-xs font-bold tracking-widest uppercase rounded-xl transition-colors flex items-center justify-center gap-2
-              ${product.stock!==false?'bg-[#D2006E] text-white hover:bg-[#E5108A]':'bg-gray-300 text-gray-500 cursor-not-allowed'}`}>
-            <ShoppingCart size={13}/> Agregar
-          </button>
-        </div>
-      </div>
-      <div className="px-0.5">
-        <p className="text-[12px] md:text-[10px] font-bold text-[#D2006E] tracking-widest uppercase mb-0.5">{product.brand}</p>
-        <p className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2 mb-2">{product.name}</p>
-        <div className="flex items-center gap-2">
-          {hasOffer
-            ? <><span className="text-base font-bold text-[#D2006E]">${Number(product.offerPrice).toFixed(2)}</span><span className="text-sm text-gray-400 line-through">${Number(product.price).toFixed(2)}</span></>
-            : <span className="text-base font-bold text-gray-900">${Number(product.price).toFixed(2)}</span>}
-          <span className="text-xs text-gray-400">USD</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function Products({ initialProducts = [] }) {
   const [products,        setProducts]        = useState(() => initialProducts.filter(p => p.visible !== false));
   const [loading,         setLoading]         = useState(initialProducts.length === 0);
@@ -207,7 +43,6 @@ export default function Products({ initialProducts = [] }) {
   const [minPrice,        setMinPrice]        = useState('');
   const [maxPrice,        setMaxPrice]        = useState('');
   const [currentPage,     setCurrentPage]     = useState(1);
-  const [selectedProduct, setSelectedProduct] = useState(null);
   const [loadError,       setLoadError]       = useState(false);
   const [retryKey,        setRetryKey]        = useState(0);
 
@@ -219,7 +54,7 @@ export default function Products({ initialProducts = [] }) {
 
   // Cerrar modal / filtros con Escape
   useEffect(() => {
-    const onKey = e => { if (e.key === 'Escape') { setSelectedProduct(null); setFilterOpen(false); } };
+    const onKey = e => { if (e.key === 'Escape') setFilterOpen(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
@@ -273,7 +108,6 @@ export default function Products({ initialProducts = [] }) {
   const toggleCat   = c => { setSelectedCats(s=>s.map(lower).includes(lower(c))?s.filter(x=>lower(x)!==lower(c)):[...s,c]); setCurrentPage(1); };
   const toggleBrand = b => { setSelectedBrands(s=>s.includes(b)?s.filter(x=>x!==b):[...s,b]); setCurrentPage(1); };
   const clearFilters = () => { setSelectedCats([]); setSelectedBrands([]); setMinPrice(''); setMaxPrice(''); setCurrentPage(1); };
-  const handleAddToCart = (product, qty = 1) => addToCart(product, qty);
 
   return (
     <div className="min-h-[100svh] bg-white text-gray-900 overflow-x-clip">
@@ -359,7 +193,7 @@ export default function Products({ initialProducts = [] }) {
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 md:gap-x-6 md:gap-y-10">
-            {currentProducts.map((p,i)=><ProductCard key={p.id} index={i} product={p} onAddToCart={handleAddToCart} onOpenModal={setSelectedProduct}/>)}
+            {currentProducts.map((p,i)=><ProductCard key={p.id} index={i} product={p}/>)}
           </div>
         )}
 
@@ -453,7 +287,6 @@ export default function Products({ initialProducts = [] }) {
         </div>
       )}
 
-      <ProductModal product={selectedProduct} onClose={()=>setSelectedProduct(null)} onAddToCart={handleAddToCart}/>
     </div>
   );
 }
