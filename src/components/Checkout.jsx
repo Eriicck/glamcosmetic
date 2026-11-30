@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronLeft, Truck, Store, ChevronDown, ChevronUp, MessageCircle, CheckCircle, ShoppingCart } from 'lucide-react';
 import { WHATSAPP_NUMBER } from '../lib/data';
 import { useCart, openCart, clearCart, unitPrice } from '../lib/cart';
+import { newOrderCode, saveOrder } from '../lib/firebase';
 
 function InputField({ label, name, type = 'text', placeholder, value, onChange, required, optional, error }) {
   return (
@@ -35,6 +36,7 @@ export default function Checkout() {
   const [errors,      setErrors]      = useState({});
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [submitted,   setSubmitted]   = useState(false);
+  const [orderCode,   setOrderCode]   = useState('');
 
 
   const handleChange = (e) => {
@@ -61,7 +63,9 @@ export default function Checkout() {
     const items  = cart.map(i => `  • ${i.quantity}x ${i.name} → $${(unitPrice(i) * i.quantity).toFixed(2)}`).join('\n');
     const metodo = form.metodo === 'shipping' ? '🚚 Envío a domicilio' : '🏪 Retiro en tienda';
 
-    let msg = `*¡Hola! Quiero hacer un pedido en GLAM Cosmetic* 💄✨\n\n`;
+    const code = newOrderCode();
+    let msg = `*¡Hola! Quiero hacer un pedido en GLAM Cosmetic* 💄✨\n`;
+    msg += `*🧾 Pedido:* ${code}\n\n`;
     msg += `*👤 Clienta:*\n  ${form.nombre} ${form.apellido}\n`;
     if (form.email)    msg += `  ${form.email}\n`;
     if (form.telefono) msg += `  ${form.telefono}\n`;
@@ -75,7 +79,12 @@ export default function Checkout() {
     msg += `\n*🛍️ Mi pedido (${cartCount} artículos):*\n${items}\n`;
     msg += `\n*💰 Total: $${cartTotal.toFixed(2)} USD*\n\n¡Espero la confirmación! 🌸`;
 
+    // 1) WhatsApp se abre en el mismo clic (si no, el navegador lo bloquea)
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    // 2) El pedido se guarda en el historial del Admin sin hacer esperar a la clienta
+    saveOrder({ code, form, cart, total: cartTotal, unitPrice })
+      .catch(err => console.warn('No se pudo guardar el pedido en el historial:', err?.code || err));
+    setOrderCode(code);
     setSubmitted(true);
     clearCart(); // el pedido ya se envió: el carrito queda vacío
     window.scrollTo({ top: 0 });
@@ -93,6 +102,12 @@ export default function Checkout() {
           <h2 className="font-bold text-gray-900 mb-3 text-[clamp(2rem,4vw+1rem,2.25rem)]" style={{ fontFamily: "'Playfair Display', serif" }}>
             ¡Pedido enviado!
           </h2>
+          {orderCode && (
+            <p className="inline-flex items-center gap-2 bg-white border border-pink-200 rounded-full px-4 py-2 text-sm mb-5">
+              <span className="text-gray-500">N.º de pedido</span>
+              <strong className="font-mono tracking-wider text-[#D2006E]">{orderCode}</strong>
+            </p>
+          )}
           <p className="text-sm text-gray-500 leading-relaxed mb-8">
             Tu pedido fue enviado por WhatsApp. Nos pondremos en contacto para confirmar los detalles. ¡Gracias por tu compra! 💄
           </p>
