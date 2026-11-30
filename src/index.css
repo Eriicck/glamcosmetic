@@ -1,1 +1,50 @@
 @import "tailwindcss";
+
+/* ── Base ─────────────────────────────────────────────────── */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img { max-width: 100%; }
+
+/* ── Animaciones de entrada al hacer scroll ──────────────────
+   Uso: className="glam-reveal" (+ glam-reveal-d1..d4 para escalonar).
+   El hook useScrollReveal (App.jsx) agrega .glam-revealed al entrar en pantalla. */
+@layer components {
+  .glam-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity .8s cubic-bezier(.22, .61, .36, 1),
+      transform .8s cubic-bezier(.22, .61, .36, 1);
+    will-change: opacity, transform;
+  }
+  .glam-reveal.glam-revealed { opacity: 1; transform: none; will-change: auto; }
+
+  /* Variante sutil (Admin) */
+  .glam-reveal-soft { transform: translateY(12px); transition-duration: .5s; }
+
+  .glam-reveal-d1 { transition-delay: .08s; }
+  .glam-reveal-d2 { transition-delay: .16s; }
+  .glam-reveal-d3 { transition-delay: .24s; }
+  .glam-reveal-d4 { transition-delay: .32s; }
+}
+
+/* ── Entradas de paneles y ventanas ─────────────────────── */
+@keyframes glamSlideIn { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes glamPop     { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes glamFade    { from { opacity: 0; } to { opacity: 1; } }
+.glam-slide-in { animation: glamSlideIn .38s cubic-bezier(.22,.61,.36,1) both; }
+.glam-pop      { animation: glamPop .35s cubic-bezier(.22,.61,.36,1) both; }
+.glam-fade     { animation: glamFade .3s ease both; }
+
+/* Si el usuario pidió "reducir movimiento", sin animaciones */
+@media (prefers-reduced-motion: reduce) {
+  .glam-reveal, .glam-reveal.glam-revealed {
+    opacity: 1 !important; transform: none !important; transition: none !important;
+  }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
+
+/* ── Fondos "fijos" (parallax CSS) ───────────────────────────
+   iOS no soporta background-attachment: fixed y lo agranda enorme. */
+@media (hover: none), (max-width: 767px) {
+  .glam-bg-fixed { background-attachment: scroll !important; }
+}

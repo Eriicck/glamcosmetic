@@ -46,14 +46,14 @@ const DEFAULT_CONFIG = {
   hero: {
     mode: 'slides',          // 'slides' | 'video'
     slides: [
-      { id: 'sl-1', src: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=1920&q=85' },
-      { id: 'sl-2', src: 'https://images.unsplash.com/photo-1522338242992-e1a54906a8da?w=1920&q=85' },
-      { id: 'sl-3', src: 'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=1920&q=85' },
+      { id: 'sl-1', src: '/img/brochas-maquillaje.jpg' },
+      { id: 'sl-2', src: '/img/maquillaje-artista.jpg' },
+      { id: 'sl-3', src: '/img/rostro-maquillaje.jpg' },
     ],
     videoSrc:       '',
     slideInterval:  5000,
     overlayOpacity: 50,
-    tagline:   'Beauty · Power',
+    tagline:   'Belleza · Poder',
     title:     'GLAM',
     titleSub:  'Cosmetic',
     subtitle:  'Tu glamour, sin límites',
@@ -64,18 +64,18 @@ const DEFAULT_CONFIG = {
     titleItalic: 'perfecto.', buttonText: 'Ver productos',
   },
   categories: [
-    { id: 'cat-1', label: 'Rostro', img: 'https://images.unsplash.com/photo-1614159366559-20c0c9fdf7e9?w=800&q=80', visible: true },
-    { id: 'cat-2', label: 'Labios', img: 'https://images.unsplash.com/photo-1586495777744-4e6232bf6270?w=800&q=80', visible: true },
-    { id: 'cat-3', label: 'Ojos',   img: 'https://images.unsplash.com/photo-1605462863863-10d9e47e15ee?w=800&q=80', visible: true },
-    { id: 'cat-4', label: 'Uñas',   img: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=800&q=80', visible: true },
-    { id: 'cat-5', label: 'Piel',   img: 'https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=800&q=80', visible: true },
+    { id: 'cat-1', label: 'Rostro', img: '/img/cat-rostro.jpg', visible: true },
+    { id: 'cat-2', label: 'Labios', img: '/img/cat-labios.jpg', visible: true },
+    { id: 'cat-3', label: 'Ojos',   img: '/img/cat-ojos.jpg', visible: true },
+    { id: 'cat-4', label: 'Uñas',   img: '/img/cat-unas.jpg', visible: true },
+    { id: 'cat-5', label: 'Piel',   img: '/img/cat-piel.jpg', visible: true },
   ],
   editorial: [
-    { id: 'ed-1', img: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=1200&q=80', label: 'Ver todos',     tag: 'Nueva Colección', link: '/products' },
-    { id: 'ed-2', img: 'https://images.unsplash.com/photo-1522338242992-e1a54906a8da?w=1200&q=80', label: 'Labios',        tag: 'Tendencia',       link: '/products' },
-    { id: 'ed-3', img: 'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=1200&q=80', label: 'Comprar ahora', tag: 'Best Seller',     link: '/products' },
+    { id: 'ed-1', img: '/img/brochas-maquillaje.jpg', label: 'Ver todos',     tag: 'Nueva Colección', link: '/products' },
+    { id: 'ed-2', img: '/img/maquillaje-artista.jpg', label: 'Labios',        tag: 'Tendencia',       link: '/products' },
+    { id: 'ed-3', img: '/img/rostro-maquillaje.jpg', label: 'Comprar ahora', tag: 'Más vendido',     link: '/products' },
   ],
-  editorialTitle:   'Glam your world',
+  editorialTitle:   'Vive el glam',
   editorialEyebrow: 'Editorial',
   reels: [],
   reelsEyebrow: 'Descubrí',
@@ -87,14 +87,14 @@ const DEFAULT_CONFIG = {
     facebookUrl:  '#',
     aboutTitle:   'Belleza que empodera, glamour que inspira.',
     aboutText:    'En GLAM Cosmetic encontrarás los mejores productos de maquillaje y cuidado personal. Calidad premium, precios accesibles.',
-    aboutImage:   'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=800&q=80',
+    aboutImage:   '/img/rostro-maquillaje.jpg',
   },
 };
 
 // ─── TEMA GLAM ─────────────────────────────────────────────
 const S = {
   input:      'w-full border border-pink-200 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:border-[#D2006E] bg-white transition-colors',
-  label:      'block text-[11px] font-bold tracking-widest uppercase text-[#D2006E]/70 mb-1',
+  label:      'block text-[12px] md:text-[11px] font-bold tracking-widest uppercase text-[#D2006E]/70 mb-1',
   card:       'bg-white border border-pink-100 rounded-xl p-5 shadow-sm',
   btn:        'inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200',
   btnPrimary: 'bg-[#D2006E] text-white hover:bg-[#E5108A] shadow-sm',
@@ -108,7 +108,7 @@ function Field({ label, children, hint }) {
     <div>
       <label className={S.label}>{label}</label>
       {children}
-      {hint && <p className="text-[10px] text-gray-400 mt-1">{hint}</p>}
+      {hint && <p className="text-[12px] md:text-[10px] text-gray-400 mt-1">{hint}</p>}
     </div>
   );
 }
@@ -158,8 +158,8 @@ function DiscountBadge({ price, offerPrice }) {
   if (!p || !o || o >= p) return null;
   const pct = Math.round((1 - o / p) * 100);
   return (
-    <span className="inline-flex items-center gap-1 bg-[#D2006E] text-white text-[10px] font-bold px-2.5 py-1 rounded-full ml-2 animate-pulse">
-      <Percent size={9} /> -{pct}% OFF
+    <span className="inline-flex items-center gap-1 bg-[#D2006E] text-white text-[12px] md:text-[10px] font-bold px-2.5 py-1 rounded-full ml-2 animate-pulse">
+      <Percent size={9} /> -{pct}%
     </span>
   );
 }
@@ -219,7 +219,7 @@ function MediaField({ label, value, typeValue, onTypeChange, onSrcChange, hideCo
             </label>
           </div>
           {uploadErr && <p className="text-xs text-red-400 mt-1">{uploadErr}</p>}
-          {hint && <p className="text-[10px] text-gray-400">{hint}</p>}
+          {hint && <p className="text-[12px] md:text-[10px] text-gray-400">{hint}</p>}
         </>
       )}
 
@@ -230,13 +230,13 @@ function MediaField({ label, value, typeValue, onTypeChange, onSrcChange, hideCo
       {/* Preview */}
       {value && typeValue === 'image' && (
         <div className="w-full h-28 rounded-xl overflow-hidden bg-pink-50 border border-pink-100">
-          <img src={value} alt="" className="w-full h-full object-cover" onError={e => e.target.style.display = 'none'} />
+          <img src={value} alt="Vista previa de la imagen" className="w-full h-full object-cover" onError={e => e.target.style.display = 'none'} />
         </div>
       )}
       {value && typeValue === 'video' && (
         <div className="w-full h-28 rounded-xl overflow-hidden bg-black flex items-center justify-center relative">
           <video src={value} muted playsInline className="h-full w-full object-contain" />
-          <span className="absolute bottom-2 right-2 text-white/60 text-[10px] bg-black/50 px-2 py-0.5 rounded">Vista previa</span>
+          <span className="absolute bottom-2 right-2 text-white/60 text-[12px] md:text-[10px] bg-black/50 px-2 py-0.5 rounded">Vista previa</span>
         </div>
       )}
     </div>
@@ -255,8 +255,8 @@ function SettingsDrawer({ isOpen, onClose, config, onChange }) {
   const uGen  = (k, v) => onChange({ ...config, general: { ...g, [k]: v } });
 
   const TABS = [
-    { id: 'hero',      label: 'Hero',      icon: FileImage },
-    { id: 'cta',       label: 'CTA Final', icon: Layout },
+    { id: 'hero',      label: 'Portada',   icon: FileImage },
+    { id: 'cta',       label: 'Cierre',    icon: Layout },
     { id: 'editorial', label: 'Editorial', icon: Layers },
     { id: 'reels',     label: 'Reels',     icon: Film },
     { id: 'general',   label: 'General',   icon: Settings },
@@ -265,14 +265,14 @@ function SettingsDrawer({ isOpen, onClose, config, onChange }) {
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 z-50 flex">
-      <div className="fixed inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative ml-auto flex flex-col bg-white shadow-2xl" style={{ width: 'min(680px, 96vw)' }}>
+      <div className="glam-fade fixed inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="glam-slide-in relative ml-auto flex flex-col h-[100dvh] bg-white shadow-2xl" style={{ width: 'min(680px, 96vw)' }}>
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-pink-100 bg-white flex-shrink-0">
           <div>
             <p className="font-bold text-gray-900">Configuración avanzada</p>
-            <p className="text-[11px] text-gray-400 mt-0.5">Ajustes de estética y estructura del sitio</p>
+            <p className="text-[12px] md:text-[11px] text-gray-400 mt-0.5">Ajustes de estética y estructura del sitio</p>
           </div>
           <button onClick={onClose} className="p-2 rounded-full hover:bg-pink-50 text-gray-400 transition-colors"><X size={18} /></button>
         </div>
@@ -346,7 +346,7 @@ function SettingsDrawer({ isOpen, onClose, config, onChange }) {
                           }}/>
                         </label>
                       </div>
-                      {slide.src && <img src={slide.src} alt="" className="w-full h-20 object-cover rounded-lg" onError={e=>e.target.style.display='none'}/>}
+                      {slide.src && <img src={slide.src} alt="Vista previa de la imagen de portada" className="w-full h-20 object-cover rounded-lg" onError={e=>e.target.style.display='none'}/>}
                     </div>
                   ))}
                   <Field label={`Intervalo entre slides — ${(h.slideInterval||5000)/1000}s`}>
@@ -376,7 +376,7 @@ function SettingsDrawer({ isOpen, onClose, config, onChange }) {
                     onChange={e => uHero('overlayOpacity', Number(e.target.value))} className="w-full accent-[#D2006E]" />
                 </Field>
                 <div className="grid grid-cols-2 gap-4">
-                  <Field label="Tagline"><input className={S.input} value={h.tagline||''} onChange={e=>uHero('tagline',e.target.value)} placeholder="Beauty · Power"/></Field>
+                  <Field label="Frase superior"><input className={S.input} value={h.tagline||''} onChange={e=>uHero('tagline',e.target.value)} placeholder="Belleza · Poder"/></Field>
                   <Field label="Título"><input className={S.input} value={h.title||''} onChange={e=>uHero('title',e.target.value)} placeholder="GLAM"/></Field>
                   <Field label="Subtítulo cursiva"><input className={S.input} value={h.titleSub||''} onChange={e=>uHero('titleSub',e.target.value)} placeholder="Cosmetic"/></Field>
                   <Field label="Frase hero"><input className={S.input} value={h.subtitle||''} onChange={e=>uHero('subtitle',e.target.value)} placeholder="Tu glamour, sin límites"/></Field>
@@ -398,7 +398,7 @@ function SettingsDrawer({ isOpen, onClose, config, onChange }) {
                 </Field>
               )}
               <div className="grid grid-cols-2 gap-4">
-                <Field label="Eyebrow"><input className={S.input} value={c.eyebrow||''} onChange={e=>uCta('eyebrow',e.target.value)}/></Field>
+                <Field label="Frase superior"><input className={S.input} value={c.eyebrow||''} onChange={e=>uCta('eyebrow',e.target.value)}/></Field>
                 <Field label="Título"><input className={S.input} value={c.title||''} onChange={e=>uCta('title',e.target.value)}/></Field>
                 <Field label="Título cursiva"><input className={S.input} value={c.titleItalic||''} onChange={e=>uCta('titleItalic',e.target.value)}/></Field>
                 <Field label="Texto botón"><input className={S.input} value={c.buttonText||''} onChange={e=>uCta('buttonText',e.target.value)}/></Field>
@@ -418,7 +418,7 @@ function SettingsDrawer({ isOpen, onClose, config, onChange }) {
               <div className="space-y-5">
                 <div className={S.card}>
                   <div className="grid grid-cols-2 gap-4">
-                    <Field label="Eyebrow"><input className={S.input} value={config.editorialEyebrow||''} onChange={e=>onChange({...config,editorialEyebrow:e.target.value})}/></Field>
+                    <Field label="Frase superior"><input className={S.input} value={config.editorialEyebrow||''} onChange={e=>onChange({...config,editorialEyebrow:e.target.value})}/></Field>
                     <Field label="Título"><input className={S.input} value={config.editorialTitle||''} onChange={e=>onChange({...config,editorialTitle:e.target.value})}/></Field>
                   </div>
                 </div>
@@ -427,13 +427,13 @@ function SettingsDrawer({ isOpen, onClose, config, onChange }) {
                     <div className="flex items-start gap-3">
                       <div className="flex flex-col gap-1 mt-1">
                         <button onClick={()=>move(i,-1)} className="text-gray-300 hover:text-[#D2006E]"><ChevronUp size={14}/></button>
-                        <span className="text-[9px] text-center text-gray-300 font-bold">{i+1}</span>
+                        <span className="text-[11px] md:text-[10px] text-center text-gray-300 font-bold">{i+1}</span>
                         <button onClick={()=>move(i,1)} className="text-gray-300 hover:text-[#D2006E]"><ChevronDown size={14}/></button>
                       </div>
-                      {ed.img && <div className="w-12 h-16 rounded-lg overflow-hidden flex-shrink-0 border border-pink-100"><img src={ed.img} className="w-full h-full object-cover" alt=""/></div>}
+                      {ed.img && <div className="w-12 h-16 rounded-lg overflow-hidden flex-shrink-0 border border-pink-100"><img src={ed.img} className="w-full h-full object-cover" alt={`Vista previa: ${ed.label||'editorial'}`}/></div>}
                       <div className="flex-1 grid grid-cols-2 gap-2">
                         <Field label="URL imagen"><input className={S.input} value={ed.img||''} onChange={e=>edit(i,'img',e.target.value)} placeholder="https://..."/></Field>
-                        <Field label="Tag"><input className={S.input} value={ed.tag||''} onChange={e=>edit(i,'tag',e.target.value)} placeholder="Best Seller"/></Field>
+                        <Field label="Etiqueta"><input className={S.input} value={ed.tag||''} onChange={e=>edit(i,'tag',e.target.value)} placeholder="Más vendido"/></Field>
                         <Field label="Botón"><input className={S.input} value={ed.label||''} onChange={e=>edit(i,'label',e.target.value)}/></Field>
                         <Field label="Link"><input className={S.input} value={ed.link||''} onChange={e=>edit(i,'link',e.target.value)} placeholder="/products"/></Field>
                       </div>
@@ -456,7 +456,7 @@ function SettingsDrawer({ isOpen, onClose, config, onChange }) {
               <div className="space-y-5">
                 <div className={S.card}>
                   <div className="grid grid-cols-2 gap-4">
-                    <Field label="Eyebrow"><input className={S.input} value={config.reelsEyebrow||''} onChange={e=>onChange({...config,reelsEyebrow:e.target.value})}/></Field>
+                    <Field label="Frase superior"><input className={S.input} value={config.reelsEyebrow||''} onChange={e=>onChange({...config,reelsEyebrow:e.target.value})}/></Field>
                     <Field label="Título"><input className={S.input} value={config.reelsTitle||''} onChange={e=>onChange({...config,reelsTitle:e.target.value})}/></Field>
                   </div>
                 </div>
@@ -469,7 +469,7 @@ function SettingsDrawer({ isOpen, onClose, config, onChange }) {
                 {reels.map((r,i)=>(
                   <div key={r.id} className={S.card}>
                     <div className="flex items-center gap-3">
-                      {r.thumb && <div className="w-10 h-16 rounded-lg bg-gray-900 overflow-hidden flex-shrink-0"><img src={r.thumb} className="w-full h-full object-cover" alt=""/></div>}
+                      {r.thumb && <div className="w-10 h-16 rounded-lg bg-gray-900 overflow-hidden flex-shrink-0"><img src={r.thumb} className="w-full h-full object-cover" alt={`Miniatura del reel ${r.title||''}`.trim()}/></div>}
                       <div className="flex-1 space-y-2">
                         <Field label="Miniatura (.jpg/.png)"><input className={S.input} placeholder="https://..." value={r.thumb||''} onChange={e=>edit(i,'thumb',e.target.value)}/></Field>
                         <Field label="Video (.mp4/.webm)"><input className={S.input} placeholder="https://..." value={r.src||''} onChange={e=>edit(i,'src',e.target.value)}/></Field>
@@ -506,7 +506,7 @@ function SettingsDrawer({ isOpen, onClose, config, onChange }) {
                 <p className={S.label}>Sección Nosotros</p>
                 <Field label="Imagen URL">
                   <input className={S.input} value={g.aboutImage||''} onChange={e=>uGen('aboutImage',e.target.value)}/>
-                  {g.aboutImage && <div className="mt-2 w-20 h-20 rounded-xl overflow-hidden border border-pink-100"><img src={g.aboutImage} className="w-full h-full object-cover" alt=""/></div>}
+                  {g.aboutImage && <div className="mt-2 w-20 h-20 rounded-xl overflow-hidden border border-pink-100"><img src={g.aboutImage} className="w-full h-full object-cover" alt="Vista previa de la foto de Nosotros"/></div>}
                 </Field>
                 <Field label="Título"><input className={S.input} value={g.aboutTitle||''} onChange={e=>uGen('aboutTitle',e.target.value)}/></Field>
                 <Field label="Texto"><textarea className={`${S.input} resize-none`} rows={3} value={g.aboutText||''} onChange={e=>uGen('aboutText',e.target.value)}/></Field>
@@ -539,12 +539,12 @@ function CategoriesSection({ config, onChange }) {
           <div className="flex items-center gap-4">
             <div className="flex flex-col gap-0.5">
               <button onClick={()=>move(i,-1)} className="text-gray-300 hover:text-[#D2006E]"><ChevronUp size={16}/></button>
-              <span className="text-[10px] text-center text-gray-400 font-bold">{i+1}</span>
+              <span className="text-[12px] md:text-[10px] text-center text-gray-400 font-bold">{i+1}</span>
               <button onClick={()=>move(i,1)} className="text-gray-300 hover:text-[#D2006E]"><ChevronDown size={16}/></button>
             </div>
             <div className="w-12 h-16 rounded-xl overflow-hidden bg-pink-50 flex-shrink-0 border border-pink-100">
               {cat.img
-                ? <img src={cat.img} className="w-full h-full object-cover" alt="" onError={e=>e.target.style.display='none'}/>
+                ? <img src={cat.img} className="w-full h-full object-cover" alt={`Categoría ${cat.label}`} onError={e=>e.target.style.display='none'}/>
                 : <div className="w-full h-full flex items-center justify-center"><Image size={16} className="text-pink-200"/></div>}
             </div>
             <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -702,7 +702,7 @@ function ProductsSection({ products, setProducts, onToast, initialFilter = 'all'
       <div className="flex flex-col md:flex-row gap-3 items-start md:items-center justify-between">
         <div className="relative">
           <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"/>
-          <input className={`${S.input} pl-8 w-64`} placeholder="Buscar producto o marca..."
+          <input className={`${S.input} pl-8 w-full sm:w-64`} placeholder="Buscar producto o marca..."
             value={search} onChange={e=>{ setSearch(e.target.value); setPage(1); }}/>
         </div>
         <button onClick={addProduct} className={`${S.btn} ${S.btnPrimary} text-xs`}><Plus size={13}/> Nuevo producto</button>
@@ -714,7 +714,7 @@ function ProductsSection({ products, setProducts, onToast, initialFilter = 'all'
           <button key={v} onClick={()=>resetPage(v)}
             className={`${S.btn} text-xs ${filter===v ? S.btnPrimary : S.btnGhost}`}>
             {l}
-            <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${filter===v?'bg-white/20':'bg-pink-50 text-pink-400'}`}>{count}</span>
+            <span className={`text-[12px] md:text-[10px] px-1.5 py-0.5 rounded-full ${filter===v?'bg-white/20':'bg-pink-50 text-pink-400'}`}>{count}</span>
           </button>
         ))}
       </div>
@@ -825,7 +825,7 @@ function ProductsSection({ products, setProducts, onToast, initialFilter = 'all'
                       }}/>
                     </label>
                   </div>
-                  {editBuf.image && <div className="mt-2 w-20 h-28 rounded-xl overflow-hidden bg-pink-50 border border-pink-100"><img src={editBuf.image} className="w-full h-full object-cover" alt=""/></div>}
+                  {editBuf.image && <div className="mt-2 w-20 h-28 rounded-xl overflow-hidden bg-pink-50 border border-pink-100"><img src={editBuf.image} className="w-full h-full object-cover" alt={`Vista previa: ${editBuf.name||'producto'}`}/></div>}
                 </Field>
 
                 <Field label="Imágenes adicionales (URLs separadas por coma)">
@@ -856,26 +856,26 @@ function ProductsSection({ products, setProducts, onToast, initialFilter = 'all'
                   onClick={e=>e.stopPropagation()} className="w-4 h-4 rounded accent-[#D2006E] flex-shrink-0 cursor-pointer"/>
                 <div className="w-10 h-14 rounded-xl overflow-hidden bg-pink-50 flex-shrink-0 border border-pink-100">
                   {p.image
-                    ? <img src={p.image} className="w-full h-full object-cover" alt=""/>
+                    ? <img src={p.image} className="w-full h-full object-cover" alt={p.name||'Producto'}/>
                     : <div className="w-full h-full flex items-center justify-center"><Package size={14} className="text-pink-200"/></div>}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[9px] font-bold tracking-widest uppercase text-[#D2006E]/70">{p.brand}</p>
+                  <p className="text-[11px] md:text-[10px] font-bold tracking-widest uppercase text-[#D2006E]/70">{p.brand}</p>
                   <p className="text-[13px] font-semibold text-gray-900 truncate">{p.name}</p>
                   <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                     {p.inOffer && p.offerPrice
                       ? <>
                           <span className="text-xs font-bold text-[#D2006E]">${Number(p.offerPrice).toFixed(2)}</span>
                           <span className="text-xs text-gray-400 line-through">${Number(p.price).toFixed(2)}</span>
-                          <span className="text-[9px] font-bold bg-[#D2006E] text-white px-1.5 py-0.5 rounded-full">
+                          <span className="text-[11px] md:text-[10px] font-bold bg-[#D2006E] text-white px-1.5 py-0.5 rounded-full">
                             -{Math.round((1-Number(p.offerPrice)/Number(p.price))*100)}%
                           </span>
                         </>
                       : <span className="text-xs text-gray-500 font-semibold">${Number(p.price||0).toFixed(2)}</span>}
-                    {!p.stock    && <span className="text-[9px] font-bold text-red-400 bg-red-50 px-1.5 py-0.5 rounded-full">Sin stock</span>}
-                    {p.lowStock  && <span className="text-[9px] font-bold text-amber-500 bg-amber-50 px-1.5 py-0.5 rounded-full">Poco stock</span>}
-                    {p.hasTon    && <span className="text-[9px] font-bold text-purple-400 bg-purple-50 px-1.5 py-0.5 rounded-full">{p.tonValue||'Ton'}</span>}
-                    {p.category  && <span className="text-[9px] text-pink-400 bg-pink-50 px-1.5 py-0.5 rounded-full capitalize">{p.category}</span>}
+                    {!p.stock    && <span className="text-[11px] md:text-[10px] font-bold text-red-400 bg-red-50 px-1.5 py-0.5 rounded-full">Sin stock</span>}
+                    {p.lowStock  && <span className="text-[11px] md:text-[10px] font-bold text-amber-500 bg-amber-50 px-1.5 py-0.5 rounded-full">Poco stock</span>}
+                    {p.hasTon    && <span className="text-[11px] md:text-[10px] font-bold text-purple-400 bg-purple-50 px-1.5 py-0.5 rounded-full">{p.tonValue||'Ton'}</span>}
+                    {p.category  && <span className="text-[11px] md:text-[10px] text-pink-400 bg-pink-50 px-1.5 py-0.5 rounded-full capitalize">{p.category}</span>}
                   </div>
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
@@ -950,7 +950,7 @@ function Dashboard({ products, config, onNavigate, onImportMock, onCSVImport, im
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-xl font-bold text-gray-900 mb-1">Dashboard</h2>
+        <h2 className="text-xl font-bold text-gray-900 mb-1">Inicio</h2>
         <p className="text-sm text-gray-400">Bienvenida al panel de GLAM Cosmetic ✨</p>
       </div>
 
@@ -961,14 +961,14 @@ function Dashboard({ products, config, onNavigate, onImportMock, onCSVImport, im
             className={`rounded-xl p-4 ${s.bg} text-left hover:scale-[1.02] transition-transform cursor-pointer group`}>
             <p className={`text-3xl font-bold ${s.color}`}>{s.value}</p>
             <p className="text-xs text-gray-500 mt-1 font-medium">{s.label}</p>
-            <p className="text-[10px] text-gray-400 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">Ver →</p>
+            <p className="text-[12px] md:text-[10px] text-gray-400 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">Ver →</p>
           </button>
         ))}
       </div>
 
       {/* Acciones rápidas */}
       <div>
-        <p className="text-[11px] font-bold tracking-widest uppercase text-[#D2006E]/70 mb-3">Acciones rápidas</p>
+        <p className="text-[12px] md:text-[11px] font-bold tracking-widest uppercase text-[#D2006E]/70 mb-3">Acciones rápidas</p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {ACCIONES.map(a=>{ const Icon=a.icon; return (
             <button key={a.tab+a.label} onClick={()=>onNavigate(a.tab)}
@@ -988,7 +988,7 @@ function Dashboard({ products, config, onNavigate, onImportMock, onCSVImport, im
 
       {/* Importación */}
       <div>
-        <p className="text-[11px] font-bold tracking-widest uppercase text-[#D2006E]/70 mb-3">Importar productos</p>
+        <p className="text-[12px] md:text-[11px] font-bold tracking-widest uppercase text-[#D2006E]/70 mb-3">Importar productos</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
           {/* Mock products */}
@@ -1021,7 +1021,7 @@ function Dashboard({ products, config, onNavigate, onImportMock, onCSVImport, im
               <div>
                 <p className="text-sm font-bold text-gray-900">Importación CSV masiva</p>
                 <p className="text-xs text-gray-400 leading-relaxed">
-                  Columnas: <code className="bg-pink-50 px-1 rounded text-[#D2006E] text-[10px]">codigo, nombre, marca, descripcion, bs_f, usd, image, image2, image3</code>
+                  Columnas: <code className="bg-pink-50 px-1 rounded text-[#D2006E] text-[12px] md:text-[10px]">codigo, nombre, marca, descripcion, bs_f, usd, image, image2, image3</code>
                   <br/>Las celdas vacías no generan error.
                 </p>
               </div>
@@ -1047,7 +1047,7 @@ function Dashboard({ products, config, onNavigate, onImportMock, onCSVImport, im
         </div>
         <div className="flex gap-2 flex-wrap">
           {(config.categories||[]).map(c=>(
-            <span key={c.id} className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full
+            <span key={c.id} className={`text-[12px] md:text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full
               ${c.visible?'bg-[#D2006E]/10 text-[#D2006E]':'bg-gray-100 text-gray-400 line-through'}`}>
               {c.label}
             </span>
@@ -1213,7 +1213,7 @@ const handleSave = async () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDF4F8]" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="min-h-[100svh] bg-[#FDF4F8]" style={{ fontFamily: "'DM Sans', sans-serif" }}>
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');`}</style>
 
       {/* ── HEADER ── */}
@@ -1223,7 +1223,7 @@ const handleSave = async () => {
           {/* Logo */}
           <div className="flex items-center gap-3">
             <img src="/glam-negro.svg" alt="GLAM" className="h-7 w-auto" />
-            <span className="text-[9px] tracking-[0.3em] uppercase text-[#D2006E] bg-pink-50 px-2.5 py-1 rounded-full font-bold border border-pink-200">Admin</span>
+            <span className="text-[11px] md:text-[10px] tracking-[0.18em] md:tracking-[0.3em] uppercase text-[#D2006E] bg-pink-50 px-2.5 py-1 rounded-full font-bold border border-pink-200">Admin</span>
           </div>
 
           {/* Tabs desktop */}
@@ -1239,8 +1239,8 @@ const handleSave = async () => {
 
           {/* Actions */}
           <div className="flex items-center gap-2">
-            {dirty && <span className="hidden md:block text-[10px] text-amber-500 font-bold animate-pulse">● Sin guardar</span>}
-            <button onClick={() => setSettingsOpen(true)} title="Configuración visual"
+            {dirty && <span className="hidden md:block text-[12px] md:text-[10px] text-amber-500 font-bold animate-pulse">● Sin guardar</span>}
+            <button onClick={() => setSettingsOpen(true)} title="Configuración visual" aria-label="Configuración visual"
               className="p-2.5 rounded-full border border-pink-200 text-gray-500 hover:border-[#D2006E] hover:text-[#D2006E] transition-colors">
               <Settings size={16}/>
             </button>
@@ -1253,7 +1253,7 @@ const handleSave = async () => {
                 ${dirty ? 'bg-[#D2006E] text-white hover:bg-[#E5108A] shadow-md' : 'bg-gray-100 text-gray-400 cursor-default'}`}>
               <Save size={13}/> Guardar
             </button>
-            <button onClick={handleLogout} title="Cerrar sesión"
+            <button onClick={handleLogout} title="Cerrar sesión" aria-label="Cerrar sesión"
               className="p-2.5 rounded-full border border-pink-200 text-gray-500 hover:border-red-300 hover:text-red-400 transition-colors">
               <LogOut size={15}/>
             </button>
@@ -1264,7 +1264,7 @@ const handleSave = async () => {
         <div className="md:hidden flex border-t border-pink-50">
           {MAIN_TABS.map(t => { const I = t.icon; return (
             <button key={t.id} onClick={() => setActiveTab(t.id)}
-              className={`flex-1 flex flex-col items-center py-2.5 gap-0.5 text-[10px] font-bold transition-colors
+              className={`flex-1 flex flex-col items-center py-2.5 gap-0.5 text-[12px] md:text-[10px] font-bold transition-colors
                 ${activeTab === t.id ? 'text-[#D2006E] border-t-2 border-[#D2006E]' : 'text-gray-400'}`}>
               <I size={16}/>{t.label}
             </button>
@@ -1273,7 +1273,7 @@ const handleSave = async () => {
       </header>
 
       {/* ── CONTENIDO ── */}
-      <main className="max-w-5xl mx-auto px-4 md:px-8 py-8">
+      <main className="max-w-5xl mx-auto px-4 md:px-8 py-6 md:py-8">
         {loadingProds && activeTab !== 'dashboard' ? (
           <div className="flex items-center justify-center py-32">
             <svg className="animate-spin w-7 h-7 text-[#D2006E]" viewBox="0 0 24 24" fill="none">
@@ -1282,11 +1282,11 @@ const handleSave = async () => {
             </svg>
           </div>
         ) : (
-          <>
+          <div key={activeTab} className="glam-fade">
             {activeTab === 'dashboard'  && <Dashboard products={products} config={config} onNavigate={handleNavigate} onImportMock={handleImportMock} onCSVImport={handleCSVImport} importing={importing} importDone={importDone}/>}
             {activeTab === 'products'   && <ProductsSection products={products} setProducts={setProducts} onToast={showToast} initialFilter={activeFilter}/>}
             {activeTab === 'categories' && <CategoriesSection config={config} onChange={handleChange}/>}
-          </>
+          </div>
         )}
       </main>
 

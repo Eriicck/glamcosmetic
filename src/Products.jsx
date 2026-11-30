@@ -2,9 +2,12 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ShoppingCart, Search, SlidersHorizontal, X,
-  Plus, Minus, ChevronLeft, ChevronRight, Star
+  Plus, Minus, ChevronLeft, ChevronRight, Star, WifiOff, RefreshCw, MessageCircle
 } from 'lucide-react';
 import { subscribeProducts } from './firebase';
+import { WHATSAPP_NUMBER } from './data';
+
+const LOAD_TIMEOUT_MS = 12000; // si Firebase no responde en 12 s, mostramos aviso
 
 const ITEMS_PER_PAGE = 16;
 const SORT_OPTIONS   = ['Destacados', 'Precio: menor a mayor', 'Precio: mayor a menor', 'Más nuevos'];
@@ -55,14 +58,14 @@ function ProductModal({ product, onClose, onAddToCart }) {
   return (
     // ✅ items-center en todas las pantallas → modal centrado verticalmente
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6">
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose}/>
+      <div className="glam-fade fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose}/>
 
       {/* ✅ max-h-[90dvh] y rounded-2xl en todas las pantallas */}
-      <div className="relative w-full md:max-w-3xl bg-white rounded-2xl overflow-hidden shadow-2xl"
+      <div className="glam-pop relative w-full md:max-w-3xl bg-white rounded-2xl overflow-hidden shadow-2xl"
         style={{ maxHeight: '90dvh', overflowY: 'auto' }}>
 
         {/* Botón cerrar */}
-        <button onClick={onClose}
+        <button onClick={onClose} aria-label="Cerrar"
           className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-gray-100 transition-colors shadow-sm">
           <X size={17} className="text-gray-600"/>
         </button>
@@ -70,11 +73,11 @@ function ProductModal({ product, onClose, onAddToCart }) {
         <div className="grid md:grid-cols-2">
           {/* Imagen */}
           <div className="relative bg-[#FDF4F8]" style={{aspectRatio:'1'}}>
-            <img src={images[activeImg]} alt={product.name} className="w-full h-full object-cover object-center"/>
+            <img src={images[activeImg]} alt={`${product.brand ? product.brand + ' – ' : ''}${product.name}`} className="w-full h-full object-cover object-center"/>
             {images.length > 1 && (
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
                 {images.map((_,i) => (
-                  <button key={i} onClick={() => setActiveImg(i)}
+                  <button key={i} aria-label={`Ver foto ${i+1}`} onClick={() => setActiveImg(i)}
                     className="h-1.5 rounded-full transition-all duration-300"
                     style={{width:i===activeImg?'24px':'6px',background:i===activeImg?'#D2006E':'rgba(210,0,110,0.25)'}}/>
                 ))}
@@ -85,7 +88,7 @@ function ProductModal({ product, onClose, onAddToCart }) {
           {/* Info */}
           <div className="p-6 md:p-8 flex flex-col justify-between">
             <div>
-              <span className="text-[10px] font-bold text-[#D2006E] tracking-widest uppercase">{product.brand}</span>
+              <span className="text-[12px] md:text-[10px] font-bold text-[#D2006E] tracking-widest uppercase">{product.brand}</span>
               <h2 className="text-xl md:text-2xl font-bold text-gray-900 mt-2 leading-snug"
                 style={{fontFamily:"'Playfair Display',serif"}}>{product.name}</h2>
               <div className="flex items-center gap-2 mt-2">
@@ -101,7 +104,7 @@ function ProductModal({ product, onClose, onAddToCart }) {
                   <>
                     <p className="text-2xl font-bold text-[#D2006E]">${Number(product.offerPrice).toFixed(2)} <span className="text-sm font-normal text-gray-400">USD</span></p>
                     <p className="text-base text-gray-400 line-through">${Number(product.price).toFixed(2)}</p>
-                    <span className="text-[10px] font-bold bg-[#D2006E] text-white px-2 py-0.5 rounded-full uppercase">-{pct}%</span>
+                    <span className="text-[12px] md:text-[10px] font-bold bg-[#D2006E] text-white px-2 py-0.5 rounded-full uppercase">-{pct}%</span>
                   </>
                 ) : (
                   <p className="text-2xl font-bold text-gray-900">${Number(product.price).toFixed(2)} <span className="text-sm font-normal text-gray-400">USD</span></p>
@@ -143,20 +146,20 @@ function ProductModal({ product, onClose, onAddToCart }) {
   );
 }
 
-function ProductCard({ product, onAddToCart, onOpenModal }) {
+function ProductCard({ product, index = 0, onAddToCart, onOpenModal }) {
   const hasOffer = product.inOffer && product.offerPrice && Number(product.offerPrice) < Number(product.price);
   const pct = hasOffer ? Math.round((1-Number(product.offerPrice)/Number(product.price))*100) : 0;
   return (
-    <div className="group flex flex-col cursor-pointer" onClick={() => onOpenModal(product)}>
+    <div className={`glam-reveal glam-reveal-d${(index % 4) + 1} group flex flex-col cursor-pointer`} onClick={() => onOpenModal(product)}>
       <div className="relative overflow-hidden rounded-2xl bg-[#FDF4F8] mb-3" style={{aspectRatio:'3/4'}}>
         {product.image
           ? <img src={product.image} alt={product.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy"/>
           : <div className="w-full h-full flex items-center justify-center text-gray-300"><ShoppingCart size={32} strokeWidth={1}/></div>}
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"/>
         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-          {hasOffer  && <span className="text-[9px] font-bold bg-[#D2006E] text-white px-2 py-0.5 rounded-full uppercase tracking-wider">-{pct}% OFF</span>}
-          {product.lowStock && <span className="text-[9px] font-bold bg-amber-400 text-white px-2 py-0.5 rounded-full uppercase">Poco stock</span>}
-          {product.stock===false && <span className="text-[9px] font-bold bg-gray-400 text-white px-2 py-0.5 rounded-full uppercase">Agotado</span>}
+          {hasOffer  && <span className="text-[11px] md:text-[10px] font-bold bg-[#D2006E] text-white px-2 py-0.5 rounded-full uppercase tracking-wider">-{pct}%</span>}
+          {product.lowStock && <span className="text-[11px] md:text-[10px] font-bold bg-amber-400 text-white px-2 py-0.5 rounded-full uppercase">Poco stock</span>}
+          {product.stock===false && <span className="text-[11px] md:text-[10px] font-bold bg-gray-400 text-white px-2 py-0.5 rounded-full uppercase">Agotado</span>}
         </div>
         <div className="absolute bottom-3 left-3 right-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
           <button disabled={product.stock===false}
@@ -168,7 +171,7 @@ function ProductCard({ product, onAddToCart, onOpenModal }) {
         </div>
       </div>
       <div className="px-0.5">
-        <p className="text-[10px] font-bold text-[#D2006E] tracking-widest uppercase mb-0.5">{product.brand}</p>
+        <p className="text-[12px] md:text-[10px] font-bold text-[#D2006E] tracking-widest uppercase mb-0.5">{product.brand}</p>
         <p className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2 mb-2">{product.name}</p>
         <div className="flex items-center gap-2">
           {hasOffer
@@ -194,14 +197,26 @@ export default function Products({ cartCount = 0, onOpenCart, onAddToCart }) {
   const [maxPrice,        setMaxPrice]        = useState('');
   const [currentPage,     setCurrentPage]     = useState(1);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [loadError,       setLoadError]       = useState(false);
+  const [retryKey,        setRetryKey]        = useState(0);
 
+  // Productos en tiempo real desde Firebase.
+  // Si falla o tarda demasiado → aviso con "Reintentar" (nunca una sección en blanco).
   useEffect(() => {
+    let gotData = false;
+    const timer = setTimeout(() => {
+      if (!gotData) { setLoading(false); setLoadError(true); }
+    }, LOAD_TIMEOUT_MS);
     const unsub = subscribeProducts(prods => {
+      gotData = true; clearTimeout(timer);
       setProducts(prods.filter(p=>p.visible!==false));
-      setLoading(false);
-    }, () => setLoading(false));
-    return unsub;
-  }, []);
+      setLoading(false); setLoadError(false);
+    }, () => {
+      clearTimeout(timer);
+      setLoading(false); setLoadError(true);
+    });
+    return () => { clearTimeout(timer); unsub(); };
+  }, [retryKey]);
 
   const ALL_CATS   = useMemo(() => [...new Set(products.map(p=>p.category).filter(Boolean))], [products]);
   const ALL_BRANDS = useMemo(() => [...new Set(products.map(p=>p.brand).filter(Boolean))],    [products]);
@@ -235,7 +250,7 @@ export default function Products({ cartCount = 0, onOpenCart, onAddToCart }) {
   const handleAddToCart = useCallback((product,qty=1) => { onAddToCart?.(product,qty); }, [onAddToCart]);
 
   return (
-    <div className="min-h-screen bg-white text-gray-900 overflow-x-hidden" style={{fontFamily:"'DM Sans',sans-serif"}}>
+    <div className="min-h-[100svh] bg-white text-gray-900 overflow-x-hidden" style={{fontFamily:"'DM Sans',sans-serif"}}>
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');`}</style>
 
       {/* Header */}
@@ -253,18 +268,18 @@ export default function Products({ cartCount = 0, onOpenCart, onAddToCart }) {
           </div>
           <button onClick={()=>navigate('/')} className="font-bold text-xl tracking-widest" style={{fontFamily:"'Playfair Display',serif"}}>GLAM</button>
           <div className="flex items-center justify-end gap-4 flex-1">
-            <button onClick={onOpenCart} className="relative hover:opacity-70 transition-opacity">
+            <button onClick={onOpenCart} aria-label="Abrir carrito" className="relative hover:opacity-70 transition-opacity">
               <ShoppingCart size={20} strokeWidth={1.5}/>
-              {cartCount>0 && <span className="absolute -bottom-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#D2006E] text-[10px] font-bold text-white">{cartCount}</span>}
+              {cartCount>0 && <span className="absolute -bottom-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#D2006E] text-[12px] md:text-[10px] font-bold text-white">{cartCount}</span>}
             </button>
           </div>
         </div>
       </header>
 
       <main className="w-full max-w-7xl mx-auto px-4 md:px-8 py-8">
-        <div className="mb-8 text-center">
-          <p className="text-[#D2006E] text-[10px] tracking-[0.4em] uppercase mb-2 font-semibold">Catálogo</p>
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight" style={{fontFamily:"'Playfair Display',serif"}}>
+        <div className="mb-8 text-center glam-reveal">
+          <p className="text-[#D2006E] text-[12px] md:text-[10px] tracking-[0.18em] md:tracking-[0.4em] uppercase mb-2 font-semibold">Catálogo</p>
+          <h2 className="font-bold tracking-tight" style={{fontFamily:"'Playfair Display',serif", fontSize:'clamp(1.75rem, 2.5vw + 1rem, 2.5rem)'}}>
             Todos los <em className="italic font-normal text-[#D2006E]">Productos</em>
           </h2>
         </div>
@@ -275,11 +290,11 @@ export default function Products({ cartCount = 0, onOpenCart, onAddToCart }) {
             <div className="flex items-center gap-2 flex-wrap">
               <div className="relative">
                 <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"/>
-                <input type="text" placeholder="Buscar..." value={search}
+                <input type="search" aria-label="Buscar productos" placeholder="Buscar..." value={search}
                   onChange={e=>{setSearch(e.target.value);setCurrentPage(1);}}
                   className="pl-8 pr-3 py-2 border border-pink-100 rounded-full text-sm focus:outline-none focus:border-[#D2006E] transition-colors w-36 md:w-52"/>
               </div>
-              <select value={sortBy} onChange={e=>setSortBy(e.target.value)}
+              <select aria-label="Ordenar productos" value={sortBy} onChange={e=>setSortBy(e.target.value)}
                 className="border border-pink-100 rounded-full py-2 px-3 text-xs md:text-sm text-gray-700 focus:outline-none cursor-pointer bg-white max-w-[140px] md:max-w-none">
                 {SORT_OPTIONS.map(o=><option key={o}>{o}</option>)}
               </select>
@@ -298,15 +313,33 @@ export default function Products({ cartCount = 0, onOpenCart, onAddToCart }) {
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
             </svg>
           </div>
+        ) : loadError && products.length===0 ? (
+          <div role="alert" className="glam-reveal text-center py-16 md:py-20 px-4 max-w-md mx-auto">
+            <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-pink-50 flex items-center justify-center">
+              <WifiOff size={24} className="text-[#D2006E]"/>
+            </div>
+            <h3 className="text-xl font-bold text-gray-900 mb-2" style={{fontFamily:"'Playfair Display',serif"}}>No pudimos cargar los productos</h3>
+            <p className="text-sm text-gray-500 leading-relaxed mb-6">Puede ser tu conexión o un problema momentáneo. Intenta de nuevo o escríbenos y te ayudamos con tu pedido.</p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button onClick={()=>{ setLoading(true); setLoadError(false); setRetryKey(k=>k+1); }}
+                className="inline-flex items-center justify-center gap-2 bg-[#D2006E] text-white text-sm font-bold px-6 py-3 rounded-full hover:bg-[#E5108A] transition-colors">
+                <RefreshCw size={15}/> Reintentar
+              </button>
+              <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola GLAM, quiero ver los productos disponibles')}`} target="_blank" rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 border border-pink-200 text-[#D2006E] text-sm font-bold px-6 py-3 rounded-full hover:border-[#D2006E] transition-colors">
+                <MessageCircle size={15}/> Escribir por WhatsApp
+              </a>
+            </div>
+          </div>
         ) : currentProducts.length===0 ? (
           <div className="text-center py-20 text-gray-400">
             <Search size={40} className="mx-auto mb-4 opacity-20"/>
-            <p className="text-sm">No hay productos con esos filtros.</p>
+            <p className="text-sm">{hasFilters||search ? 'No hay productos con esos filtros.' : 'Todavía no hay productos publicados.'}</p>
             {hasFilters && <button onClick={clearFilters} className="mt-3 text-xs text-[#D2006E] underline underline-offset-2">Limpiar filtros</button>}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 lg:grid-cols-4 md:gap-x-6 md:gap-y-12">
-            {currentProducts.map(p=><ProductCard key={p.id} product={p} onAddToCart={handleAddToCart} onOpenModal={setSelectedProduct}/>)}
+            {currentProducts.map((p,i)=><ProductCard key={p.id} index={i} product={p} onAddToCart={handleAddToCart} onOpenModal={setSelectedProduct}/>)}
           </div>
         )}
 
@@ -338,10 +371,10 @@ export default function Products({ cartCount = 0, onOpenCart, onAddToCart }) {
       {filterOpen && (
         <div className="fixed inset-0 z-50 flex">
           <div className="fixed inset-0 bg-black/40 backdrop-blur-sm" onClick={()=>setFilterOpen(false)}/>
-          <div className="relative ml-auto w-72 bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
+          <div className="glam-slide-in relative ml-auto w-[min(18rem,85vw)] bg-white h-[100dvh] overflow-y-auto shadow-2xl flex flex-col">
             <div className="flex items-center justify-between px-6 py-4 border-b border-pink-100">
               <span className="font-bold text-gray-900 text-sm">Filtrar</span>
-              <button onClick={()=>setFilterOpen(false)} className="text-gray-400 hover:text-gray-900 transition-colors"><X size={18}/></button>
+              <button onClick={()=>setFilterOpen(false)} aria-label="Cerrar filtros" className="text-gray-400 hover:text-gray-900 transition-colors"><X size={18}/></button>
             </div>
             <div className="flex-1 overflow-y-auto px-6 py-4">
               {ALL_CATS.length>0 && (

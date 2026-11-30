@@ -26,10 +26,10 @@ export default function CartDrawer({ isOpen, onClose, cart, onUpdateQuantity, on
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');`}</style>
 
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="glam-fade fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
       {/* Panel */}
-      <div className="relative ml-auto flex w-full max-w-md flex-col bg-white shadow-2xl">
+      <div className="glam-slide-in relative ml-auto flex w-full max-w-md h-[100dvh] flex-col bg-white shadow-2xl">
 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-pink-100 px-6 py-4 flex-shrink-0">
@@ -70,14 +70,14 @@ export default function CartDrawer({ isOpen, onClose, cart, onUpdateQuantity, on
               <div key={item.id} className="flex gap-4 border-b border-pink-50 pb-5">
                 <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#FDF4F8] flex-shrink-0 border border-pink-100">
                   {item.image
-                    ? <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                    ? <img src={item.image} alt={`${item.brand ? item.brand + ' – ' : ''}${item.name}`} className="w-full h-full object-cover" />
                     : <div className="w-full h-full flex items-center justify-center text-pink-200"><ShoppingCart size={20} /></div>
                   }
                 </div>
                 <div className="flex flex-1 flex-col justify-between min-w-0">
                   <div className="flex justify-between items-start gap-2">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold text-[#D2006E] tracking-wider uppercase mb-0.5">{item.brand}</p>
+                      <p className="text-[12px] md:text-[10px] font-bold text-[#D2006E] tracking-wider uppercase mb-0.5">{item.brand}</p>
                       <h3 className="text-[13px] font-semibold text-gray-900 leading-snug line-clamp-2">{item.name}</h3>
                     </div>
                     <button
@@ -125,7 +125,7 @@ export default function CartDrawer({ isOpen, onClose, cart, onUpdateQuantity, on
             </div>
             <button
               onClick={handleCheckout}
-              className="w-full bg-[#D2006E] text-white py-4 text-sm font-bold tracking-[0.2em] uppercase hover:bg-[#E5108A] transition-colors duration-300 rounded-full shadow-lg shadow-[#D2006E]/25 hover:shadow-xl"
+              className="w-full bg-[#D2006E] text-white py-4 text-sm font-bold tracking-[0.12em] md:tracking-[0.2em] uppercase hover:bg-[#E5108A] transition-colors duration-300 rounded-full shadow-lg shadow-[#D2006E]/25 hover:shadow-xl"
             >
               PAGAR
             </button>

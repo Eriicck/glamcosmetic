@@ -6,7 +6,7 @@ import { WHATSAPP_NUMBER } from './data';
 function InputField({ label, name, type = 'text', placeholder, value, onChange, required, optional, error }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-[11px] font-bold tracking-[0.25em] uppercase text-gray-500">
+      <label className="text-[12px] md:text-[11px] font-bold tracking-[0.12em] md:tracking-[0.25em] uppercase text-gray-500">
         {label}
         {optional && <span className="font-normal normal-case tracking-normal text-gray-400 ml-1">(opcional)</span>}
       </label>
@@ -83,14 +83,14 @@ export default function Checkout({ cart = [], cartCount = 0, onOpenCart }) {
   // ── PANTALLA ÉXITO ────────────────────────────────────────
   if (submitted) {
     return (
-      <div className="min-h-screen bg-[#FDF4F8] flex items-center justify-center px-4"
+      <div className="min-h-[100svh] bg-[#FDF4F8] flex items-center justify-center px-4"
         style={{ fontFamily: "'DM Sans', sans-serif" }}>
         <style>{`@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');`}</style>
-        <div className="text-center max-w-sm">
+        <div className="text-center max-w-sm glam-reveal">
           <div className="w-20 h-20 rounded-full bg-[#D2006E]/10 flex items-center justify-center mx-auto mb-6">
             <CheckCircle size={36} className="text-[#D2006E]" />
           </div>
-          <h2 className="text-4xl font-bold text-gray-900 mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>
+          <h2 className="font-bold text-gray-900 mb-3 text-[clamp(2rem,4vw+1rem,2.25rem)]" style={{ fontFamily: "'Playfair Display', serif" }}>
             ¡Pedido enviado!
           </h2>
           <p className="text-sm text-gray-500 leading-relaxed mb-8">
@@ -98,7 +98,7 @@ export default function Checkout({ cart = [], cartCount = 0, onOpenCart }) {
           </p>
           <button
             onClick={() => navigate('/products')}
-            className="inline-flex items-center gap-2 bg-[#D2006E] text-white text-sm font-bold tracking-[0.2em] uppercase px-8 py-4 rounded-full hover:bg-[#E5108A] transition-colors shadow-lg shadow-[#D2006E]/25"
+            className="inline-flex items-center gap-2 bg-[#D2006E] text-white text-sm font-bold tracking-[0.12em] md:tracking-[0.2em] uppercase px-8 py-4 rounded-full hover:bg-[#E5108A] transition-colors shadow-lg shadow-[#D2006E]/25"
           >
             Seguir comprando
           </button>
@@ -108,7 +108,7 @@ export default function Checkout({ cart = [], cartCount = 0, onOpenCart }) {
   }
 
   return (
-    <div className="min-h-screen bg-white" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="min-h-[100svh] bg-white" style={{ fontFamily: "'DM Sans', sans-serif" }}>
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');`}</style>
 
       {/* Navbar checkout */}
@@ -126,7 +126,7 @@ export default function Checkout({ cart = [], cartCount = 0, onOpenCart }) {
           <button onClick={onOpenCart} className="relative text-gray-600 hover:text-[#D2006E] transition-colors">
             <ShoppingCart size={20} strokeWidth={1.5} />
             {cartCount > 0 && (
-              <span className="absolute -top-2 -right-2 w-5 h-5 bg-[#D2006E] text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+              <span className="absolute -top-2 -right-2 w-5 h-5 bg-[#D2006E] text-white text-[11px] md:text-[10px] font-bold rounded-full flex items-center justify-center">
                 {cartCount}
               </span>
             )}
@@ -145,13 +145,13 @@ export default function Checkout({ cart = [], cartCount = 0, onOpenCart }) {
           </div>
           <span className="text-base font-bold text-gray-900">${cartTotal.toFixed(2)} USD</span>
         </button>
-        <div className={`overflow-hidden transition-all duration-400 ${summaryOpen ? 'max-h-[60vh]' : 'max-h-0'}`}>
+        <div className={`overflow-hidden transition-all duration-400 ${summaryOpen ? 'max-h-[60svh]' : 'max-h-0'}`}>
           <div className="px-4 pb-4 space-y-3 overflow-y-auto">
             {cart.map(item => (
               <div key={item.id} className="flex gap-3 items-center py-1">
                 <div className="relative w-14 h-14 rounded-xl overflow-hidden border border-pink-100 bg-[#FDF4F8] flex-shrink-0">
-                  {item.image && <img src={item.image} alt={item.name} className="w-full h-full object-cover" />}
-                  <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#D2006E] text-white text-[9px] font-bold flex items-center justify-center">
+                  {item.image && <img src={item.image} alt={`${item.brand ? item.brand + ' – ' : ''}${item.name}`} className="w-full h-full object-cover" />}
+                  <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#D2006E] text-white text-[11px] md:text-[10px] font-bold flex items-center justify-center">
                     {item.quantity}
                   </span>
                 </div>
@@ -169,14 +169,14 @@ export default function Checkout({ cart = [], cartCount = 0, onOpenCart }) {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 md:px-8 py-8 md:py-12 flex gap-16">
+      <div className="max-w-6xl mx-auto px-4 md:px-8 py-8 md:py-12 flex gap-10 lg:gap-16">
 
         {/* Formulario */}
         <form onSubmit={handleSubmit} className="flex-1 max-w-xl space-y-8">
 
           {/* Contacto */}
-          <section>
-            <h2 className="text-2xl font-bold text-gray-900 mb-5" style={{ fontFamily: "'Playfair Display', serif" }}>
+          <section className="glam-reveal glam-reveal-d1">
+            <h2 className="text-[clamp(1.35rem,1.2vw+1rem,1.5rem)] font-bold text-gray-900 mb-5" style={{ fontFamily: "'Playfair Display', serif" }}>
               Información de contacto
             </h2>
             <div className="space-y-4">
@@ -190,8 +190,8 @@ export default function Checkout({ cart = [], cartCount = 0, onOpenCart }) {
           </section>
 
           {/* Método */}
-          <section>
-            <h2 className="text-2xl font-bold text-gray-900 mb-5" style={{ fontFamily: "'Playfair Display', serif" }}>
+          <section className="glam-reveal glam-reveal-d2">
+            <h2 className="text-[clamp(1.35rem,1.2vw+1rem,1.5rem)] font-bold text-gray-900 mb-5" style={{ fontFamily: "'Playfair Display', serif" }}>
               Forma de entrega
             </h2>
             <div className="rounded-2xl border border-pink-200 overflow-hidden">
@@ -221,8 +221,8 @@ export default function Checkout({ cart = [], cartCount = 0, onOpenCart }) {
 
           {/* Dirección */}
           <div className={`overflow-hidden transition-all duration-500 ${form.metodo === 'shipping' ? 'max-h-[400px] opacity-100' : 'max-h-0 opacity-0'}`}>
-            <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-5" style={{ fontFamily: "'Playfair Display', serif" }}>
+            <section className="glam-reveal glam-reveal-d3">
+              <h2 className="text-[clamp(1.35rem,1.2vw+1rem,1.5rem)] font-bold text-gray-900 mb-5" style={{ fontFamily: "'Playfair Display', serif" }}>
                 Dirección de envío
               </h2>
               <div className="space-y-4">
@@ -238,8 +238,8 @@ export default function Checkout({ cart = [], cartCount = 0, onOpenCart }) {
           </div>
 
           {/* Notas */}
-          <section>
-            <label className="text-[11px] font-bold tracking-[0.25em] uppercase text-gray-500 block mb-1">
+          <section className="glam-reveal glam-reveal-d4">
+            <label className="text-[12px] md:text-[11px] font-bold tracking-[0.12em] md:tracking-[0.25em] uppercase text-gray-500 block mb-1">
               Notas del pedido <span className="font-normal normal-case tracking-normal text-gray-400">(opcional)</span>
             </label>
             <textarea name="notas" value={form.notas} onChange={handleChange} rows={3}
@@ -250,7 +250,7 @@ export default function Checkout({ cart = [], cartCount = 0, onOpenCart }) {
           {/* Submit */}
           <div className="pb-12 space-y-3">
             <button type="submit"
-              className="w-full bg-[#25D366] text-white py-4 text-sm font-bold tracking-[0.2em] uppercase rounded-2xl hover:bg-[#1ebe5d] transition-colors shadow-lg flex items-center justify-center gap-3">
+              className="w-full bg-[#25D366] text-white py-4 text-sm font-bold tracking-[0.12em] md:tracking-[0.2em] uppercase rounded-2xl hover:bg-[#1ebe5d] transition-colors shadow-lg flex items-center justify-center gap-3">
               <MessageCircle size={18} />
               Completar pedido por WhatsApp
             </button>
@@ -259,7 +259,7 @@ export default function Checkout({ cart = [], cartCount = 0, onOpenCart }) {
         </form>
 
         {/* Resumen desktop */}
-        <aside className="hidden md:block w-[360px] flex-shrink-0">
+        <aside className="hidden md:block w-[clamp(300px,32vw,360px)] flex-shrink-0 glam-reveal glam-reveal-d2">
           <div className="sticky top-24 bg-[#FDF4F8] rounded-2xl overflow-hidden border border-pink-100">
             <div className="px-6 py-5 border-b border-pink-100">
               <h3 className="font-bold text-gray-900 text-lg" style={{ fontFamily: "'Playfair Display', serif" }}>
@@ -267,17 +267,17 @@ export default function Checkout({ cart = [], cartCount = 0, onOpenCart }) {
               </h3>
               <p className="text-xs text-gray-400 mt-0.5">{cartCount} {cartCount === 1 ? 'artículo' : 'artículos'}</p>
             </div>
-            <div className="px-6 py-5 space-y-4 max-h-[45vh] overflow-y-auto">
+            <div className="px-6 py-5 space-y-4 max-h-[45svh] overflow-y-auto">
               {cart.map(item => (
                 <div key={item.id} className="flex gap-3 items-start">
                   <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-pink-100 bg-white flex-shrink-0">
-                    {item.image && <img src={item.image} alt={item.name} className="w-full h-full object-cover" />}
-                    <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#D2006E] text-white text-[9px] font-bold flex items-center justify-center">
+                    {item.image && <img src={item.image} alt={`${item.brand ? item.brand + ' – ' : ''}${item.name}`} className="w-full h-full object-cover" />}
+                    <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#D2006E] text-white text-[11px] md:text-[10px] font-bold flex items-center justify-center">
                       {item.quantity}
                     </span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[10px] font-bold text-[#D2006E] tracking-wider uppercase">{item.brand}</p>
+                    <p className="text-[12px] md:text-[10px] font-bold text-[#D2006E] tracking-wider uppercase">{item.brand}</p>
                     <p className="text-xs font-semibold text-gray-900 line-clamp-2 leading-snug mt-0.5">{item.name}</p>
                   </div>
                   <p className="text-sm font-bold text-gray-900 flex-shrink-0">${(Number(item.price) * item.quantity).toFixed(2)}</p>

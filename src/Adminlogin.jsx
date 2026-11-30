@@ -28,7 +28,7 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="flex overflow-hidden" style={{ fontFamily: "'DM Sans', sans-serif", height: '100dvh' }}>
+    <div className="flex min-h-[100svh] lg:h-[100dvh] lg:overflow-hidden" style={{ fontFamily: "'DM Sans', sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
         @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
@@ -58,8 +58,8 @@ export default function AdminLogin() {
       {/* Panel izquierdo — imagen decorativa */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#08020C]">
         <img
-          src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=1400&q=85"
-          alt="GLAM Cosmetic"
+          src="/img/brochas-maquillaje.jpg"
+          alt="Brochas y productos de maquillaje GLAM Cosmetic"
           className="w-full h-full object-cover object-center opacity-60"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#08020C]/90 via-[#08020C]/40 to-transparent" />
@@ -67,9 +67,9 @@ export default function AdminLogin() {
 
         {/* Texto decorativo */}
         <div className="absolute bottom-14 left-14">
-          <p className="text-[#D2006E]/80 text-[10px] tracking-[0.45em] uppercase mb-4">Panel de administración</p>
+          <p className="text-[#D2006E]/80 text-[12px] md:text-[10px] tracking-[0.18em] md:tracking-[0.45em] uppercase mb-4">Panel de administración</p>
           <h2 className="text-white leading-none" style={{ fontFamily: "'Playfair Display', serif" }}>
-            <span className="block text-6xl font-bold">GLAM</span>
+            <span className="block font-bold" style={{fontSize:'clamp(3rem, 4vw + 1rem, 3.75rem)'}}>GLAM</span>
             <span className="block text-3xl font-normal italic text-[#D2006E] mt-1">Cosmetic</span>
           </h2>
           <p className="text-white/35 text-sm mt-5 max-w-xs leading-relaxed">
@@ -94,7 +94,7 @@ export default function AdminLogin() {
       </div>
 
       {/* Panel derecho — formulario */}
-      <div className="flex-1 bg-[#0C0210] flex items-center justify-center px-8 py-12 relative overflow-hidden">
+      <div className="flex-1 bg-[#0C0210] flex items-center justify-center px-6 sm:px-8 py-10 sm:py-12 relative overflow-hidden min-h-[100svh] lg:min-h-0">
 
         {/* Fondo decorativo */}
         <div className="absolute inset-0 pointer-events-none">
@@ -105,8 +105,8 @@ export default function AdminLogin() {
         <div className="w-full max-w-sm relative z-10">
 
           {/* Logo */}
-          <div className="anim-fade-up text-center mb-14">
-            <p className="text-[#D2006E]/70 text-[9px] tracking-[0.5em] uppercase mb-3">Panel Admin</p>
+          <div className="anim-fade-up text-center mb-10 sm:mb-14">
+            <p className="text-[#D2006E]/70 text-[11px] md:text-[10px] tracking-[0.18em] md:tracking-[0.5em] uppercase mb-3">Panel Admin</p>
             <h1 className="text-white leading-none" style={{ fontFamily: "'Playfair Display', serif" }}>
               <span className="block text-4xl font-bold tracking-widest">GLAM</span>
               <span className="block text-xl italic font-normal text-[#D2006E]">Cosmetic</span>
@@ -122,7 +122,7 @@ export default function AdminLogin() {
 
             {/* Email */}
             <div className="anim-fade-up anim-delay-1">
-              <label className="text-[10px] font-semibold tracking-[0.3em] uppercase text-[#D2006E]/80 block mb-2">
+              <label className="text-[12px] md:text-[10px] font-semibold tracking-[0.18em] md:tracking-[0.3em] uppercase text-[#D2006E]/80 block mb-2">
                 Email
               </label>
               <input
@@ -135,7 +135,7 @@ export default function AdminLogin() {
 
             {/* Contraseña */}
             <div className="anim-fade-up anim-delay-2">
-              <label className="text-[10px] font-semibold tracking-[0.3em] uppercase text-[#D2006E]/80 block mb-2">
+              <label className="text-[12px] md:text-[10px] font-semibold tracking-[0.18em] md:tracking-[0.3em] uppercase text-[#D2006E]/80 block mb-2">
                 Contraseña
               </label>
               <div className="relative">
@@ -163,7 +163,7 @@ export default function AdminLogin() {
             {/* Submit */}
             <div className="anim-fade-up anim-delay-3 pt-2">
               <button type="submit" disabled={loading}
-                className="w-full bg-[#D2006E] text-white py-4 text-[11px] font-bold tracking-[0.3em] uppercase rounded-lg hover:bg-[#E5108A] transition-all duration-300 shadow-lg shadow-[#D2006E]/25 disabled:opacity-60 disabled:cursor-not-allowed">
+                className="w-full bg-[#D2006E] text-white py-4 text-[12px] md:text-[11px] font-bold tracking-[0.18em] md:tracking-[0.3em] uppercase rounded-lg hover:bg-[#E5108A] transition-all duration-300 shadow-lg shadow-[#D2006E]/25 disabled:opacity-60 disabled:cursor-not-allowed">
                 {loading ? (
                   <span className="flex items-center justify-center gap-2">
                     <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
@@ -177,7 +177,7 @@ export default function AdminLogin() {
             </div>
           </form>
 
-          <p className="text-center text-white/15 text-[10px] tracking-widest uppercase mt-16">
+          <p className="text-center text-white/15 text-[12px] md:text-[10px] tracking-widest uppercase mt-16">
             GLAM Cosmetic © {new Date().getFullYear()}
           </p>
         </div>
