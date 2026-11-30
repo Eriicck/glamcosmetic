@@ -1,0 +1,40 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Products from '../components/Products.jsx';
+import SiteFooter from '../components/SiteFooter.astro';
+import { loadProducts } from '../lib/buildData';
+
+const initialProducts = await loadProducts();
+const site = import.meta.env.SITE;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Productos GLAM Cosmetic',
+  itemListElement: initialProducts.slice(0, 50).map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'Product',
+      name: p.name,
+      brand: p.brand ? { '@type': 'Brand', name: p.brand } : undefined,
+      image: p.image ? new URL(p.image, site).href : undefined,
+      description: p.description || undefined,
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'USD',
+        price: Number(p.inOffer && p.offerPrice && Number(p.offerPrice) < Number(p.price) ? p.offerPrice : p.price).toFixed(2),
+        availability: p.stock === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+      },
+    },
+  })),
+};
+---
+<Layout
+  title="Productos | GLAM Cosmetic"
+  description="Catálogo de maquillaje y skincare coreano original: COSRX, Beauty of Joseon, Anua, Romand y más. Pide por WhatsApp con envío a domicilio."
+>
+  {initialProducts.length > 0 && <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  <Products client:load initialProducts={initialProducts} />
+  <SiteFooter />
+</Layout>

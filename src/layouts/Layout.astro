@@ -1,0 +1,75 @@
+---
+import '../styles.css';
+import CartDrawer from '../components/CartDrawer.jsx';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+  withCart?: boolean;
+  bodyClass?: string;
+  preloadImage?: string;
+}
+
+const {
+  title = 'GLAM Cosmetic | Maquillaje y skincare premium',
+  description = 'Compra maquillaje y productos de skincare originales. Envíos a todo el país. GLAM Cosmetic, belleza premium.',
+  image = '/img/og-glam.jpg',
+  noindex = false,
+  withCart = true,
+  bodyClass = '',
+  preloadImage,
+} = Astro.props;
+
+const site = import.meta.env.SITE || 'https://glamcosmetic.netlify.app';
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL(image, site).href;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0C0210" />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/favicon-32x32.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Redes sociales (WhatsApp, Facebook, Instagram) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_VE" />
+    <meta property="og:site_name" content="GLAM Cosmetic" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Fuentes: se cargan una sola vez para todo el sitio -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" />
+
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
+
+    <!-- Sin JavaScript, el contenido igual se ve -->
+    <noscript><style>.glam-reveal{opacity:1!important;transform:none!important}</style></noscript>
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a href="#contenido" class="glam-skip">Saltar al contenido</a>
+    <slot />
+    {withCart && <CartDrawer client:idle />}
+    <script>
+      import initReveal from '../lib/reveal.js';
+      initReveal();
+    </script>
+  </body>
+</html>

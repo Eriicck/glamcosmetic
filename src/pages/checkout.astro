@@ -1,0 +1,7 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Checkout from '../components/Checkout.jsx';
+---
+<Layout title="Finalizar pedido | GLAM Cosmetic" description="Completa tus datos y envía tu pedido por WhatsApp." noindex>
+  <Checkout client:only="react" />
+</Layout>

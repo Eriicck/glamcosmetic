@@ -1,0 +1,7 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AdminLogin from '../../components/AdminLogin.jsx';
+---
+<Layout title="Ingresar | Panel GLAM" noindex withCart={false} bodyClass="bg-[#0C0210]">
+  <AdminLogin client:only="react" />
+</Layout>

@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Página no encontrada | GLAM Cosmetic" noindex withCart={false}>
+  <main id="contenido" class="min-h-[100svh] bg-[#0C0210] text-white flex items-center justify-center px-6 text-center">
+    <div class="glam-reveal max-w-md">
+      <p class="text-[#D2006E] text-xs tracking-[0.3em] uppercase font-semibold mb-4">Error 404</p>
+      <h1 class="glam-title text-4xl md:text-5xl font-bold mb-4">Esta página <em class="italic font-normal text-[#D2006E]">no existe</em></h1>
+      <p class="text-white/70 text-sm leading-relaxed mb-8">Puede que el enlace esté mal escrito o que la página se haya movido.</p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <a href="/" class="inline-block bg-[#D2006E] text-white text-sm font-bold px-8 py-3.5 rounded-full hover:bg-[#E5108A] transition-colors">Ir al inicio</a>
+        <a href="/products" class="inline-block border border-white/25 text-white/85 text-sm font-semibold px-8 py-3.5 rounded-full hover:border-white/60 transition-colors">Ver productos</a>
+      </div>
+    </div>
+  </main>
+</Layout>

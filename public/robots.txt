@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin
+Disallow: /checkout
+
+Sitemap: https://glamcosmetic.netlify.app/sitemap-index.xml
