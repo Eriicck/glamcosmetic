@@ -204,7 +204,7 @@ export default function Products({ initialProducts = [] }) {
   const [loadError,       setLoadError]       = useState(false);
   const [retryKey,        setRetryKey]        = useState(0);
 
-  // Filtro de categoría desde la URL: /products?categoria=Labios
+  // Filtro de categoría desde la URL: /products/?categoria=Labios
   useEffect(() => {
     const cat = new URLSearchParams(window.location.search).get('categoria');
     if (cat) setSelectedCats([cat]); // eslint-disable-line react-hooks/set-state-in-effect
@@ -271,7 +271,7 @@ export default function Products({ initialProducts = [] }) {
   return (
     <div className="min-h-[100svh] bg-white text-gray-900 overflow-x-hidden">
 
-      <SiteHeader variant="solid" current="/products" />
+      <SiteHeader variant="solid" current="/products/" />
 
       <main id="contenido" className="w-full max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-10">
         <div className="mb-8 text-center glam-reveal">

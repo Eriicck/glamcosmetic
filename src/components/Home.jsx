@@ -141,7 +141,7 @@ export default function Home({ initialConfig }) {
           <p className="glam-title fs-hero-sub italic font-normal text-[#D2006E] mb-2 glam-hero-in glam-hero-d2">{hero?.titleSub||'Cosmetic'}</p>
           <p className="text-white/75 text-sm md:text-base mt-4 mb-10 leading-relaxed font-light glam-hero-in glam-hero-d3">{hero?.subtitle||'Tu glamour, sin límites'}</p>
           <div className="flex items-center justify-center gap-4 flex-wrap glam-hero-in glam-hero-d4">
-            <a href="/products"
+            <a href="/products/"
               className="inline-block bg-[#D2006E] text-white text-xs font-bold tracking-[0.12em] md:tracking-[0.25em] uppercase px-10 py-4 rounded-full hover:bg-[#E5108A] transition-all duration-300 shadow-lg shadow-[#D2006E]/30 hover:-translate-y-0.5">
               Explorar tienda
             </a>
@@ -191,7 +191,7 @@ export default function Home({ initialConfig }) {
                          </div>
                       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
                         {visibleCats.map((cat,i) => (
-                <a key={cat.id} href={`/products?categoria=${encodeURIComponent(cat.label)}`} aria-label={`Ver productos de ${cat.label}`}
+                <a key={cat.id} href={`/products/?categoria=${encodeURIComponent(cat.label)}`} aria-label={`Ver productos de ${cat.label}`}
                   className={`glam-reveal glam-reveal-d${Math.min(i+1,4)} group relative overflow-hidden rounded-2xl aspect-[3/4] bg-gray-800 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1`}>
                   {cat.img && <img src={cat.img} alt={`Categoría ${cat.label}`} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy"/>}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"/>
@@ -218,7 +218,7 @@ export default function Home({ initialConfig }) {
                   <em className="italic font-normal text-[#D2006E]">{editorialTitle.split(' ').slice(-1)}</em>
                 </h2>
               </div>
-              <a href="/products" className="hidden md:flex items-center gap-2 text-xs font-bold tracking-[0.12em] md:tracking-[0.2em] uppercase text-[#D2006E] hover:gap-4 transition-all">
+              <a href="/products/" className="hidden md:flex items-center gap-2 text-xs font-bold tracking-[0.12em] md:tracking-[0.2em] uppercase text-[#D2006E] hover:gap-4 transition-all">
                 Ver todo <ArrowRight size={14}/>
               </a>
             </div>
@@ -226,7 +226,7 @@ export default function Home({ initialConfig }) {
             {/* Desktop: hover-expand sin rotación automática */}
             <div className="hidden md:flex editorial-wrap gap-3 h-[clamp(340px,58svh,520px)] glam-reveal">
               {editorial.map(item => (
-                <a key={item.id} href={item.link||'/products'} aria-label={`${item.tag}: ${item.label}`}
+                <a key={item.id} href={item.link||'/products/'} aria-label={`${item.tag}: ${item.label}`}
                   className="editorial-card group relative overflow-hidden rounded-2xl bg-gray-100 cursor-pointer">
                   {item.img && <img src={item.img} alt={altFor(item.img, item.label)} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy"/>}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"/>
@@ -244,7 +244,7 @@ export default function Home({ initialConfig }) {
             {/* Mobile: stacked */}
             <div className="md:hidden flex flex-col gap-4">
               {editorial.map((item,i) => (
-                <a key={item.id} href={item.link||'/products'} aria-label={`${item.tag}: ${item.label}`}
+                <a key={item.id} href={item.link||'/products/'} aria-label={`${item.tag}: ${item.label}`}
                   className={`glam-reveal glam-reveal-d${Math.min(i+1,4)} block group relative overflow-hidden rounded-2xl bg-gray-100 w-full`} style={{aspectRatio:'16/9'}}>
                   {item.img && <img src={item.img} alt={altFor(item.img, item.label)} className="absolute inset-0 w-full h-full object-cover" loading="lazy"/>}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"/>
@@ -289,7 +289,7 @@ export default function Home({ initialConfig }) {
               {aboutLine1}{aboutLine2 && <><br/><em className="italic font-normal text-[#D2006E]">{aboutLine2}</em></>}
             </h2>
             <p className="text-white/70 text-sm md:text-base leading-relaxed max-w-sm mb-8">{general?.aboutText||'En GLAM Cosmetic encontrarás los mejores productos de maquillaje y cuidado personal.'}</p>
-            <a href="/products" className="flex items-center gap-3 text-sm font-bold tracking-[0.12em] md:tracking-[0.2em] uppercase text-[#D2006E] hover:gap-5 transition-all duration-300">
+            <a href="/products/" className="flex items-center gap-3 text-sm font-bold tracking-[0.12em] md:tracking-[0.2em] uppercase text-[#D2006E] hover:gap-5 transition-all duration-300">
               Ver productos <ArrowRight size={15}/>
             </a>
           </div>
@@ -343,7 +343,7 @@ export default function Home({ initialConfig }) {
           <h2 className="glam-title fs-cta italic font-normal text-[#D2006E] mb-10">
             {cta?.titleItalic||'perfecto.'}
           </h2>
-          <a href="/products"
+          <a href="/products/"
             className="inline-flex items-center gap-3 bg-[#D2006E] text-white text-xs font-bold tracking-[0.12em] md:tracking-[0.25em] uppercase px-12 py-4 rounded-full hover:bg-[#E5108A] transition-all duration-500 shadow-lg shadow-[#D2006E]/25 hover:-translate-y-0.5">
             <Sparkles size={15}/>{cta?.buttonText||'Ver productos'}
           </a>
@@ -371,7 +371,7 @@ export default function Home({ initialConfig }) {
           <div className="glam-reveal glam-reveal-d1">
             <p className="text-white text-[12px] md:text-[10px] tracking-[0.12em] md:tracking-[0.25em] uppercase font-bold mb-4">Navegación</p>
             <ul className="space-y-2 text-sm">
-              {[['Inicio','/'],['Productos','/products'],['Nosotros','#nosotros']].map(([l,p])=>(
+              {[['Inicio','/'],['Productos','/products/'],['Nosotros','#nosotros']].map(([l,p])=>(
                 <li key={l}><a href={p} className="inline-block py-1 hover:text-[#D2006E] transition-colors">{l}</a></li>
               ))}
             </ul>

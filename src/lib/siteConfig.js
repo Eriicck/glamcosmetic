@@ -45,9 +45,9 @@ export const DEFAULT_CONFIG = {
     { id: 'cat-5', label: 'Piel',   img: '/img/cat-piel.webp', visible: true },
   ],
   editorial: [
-    { id: 'ed-1', img: '/img/brochas-maquillaje.webp', label: 'Ver todos',     tag: 'Nueva Colección', link: '/products' },
-    { id: 'ed-2', img: '/img/maquillaje-artista.webp', label: 'Labios',        tag: 'Tendencia',       link: '/products' },
-    { id: 'ed-3', img: '/img/rostro-maquillaje.webp', label: 'Comprar ahora', tag: 'Más vendido',     link: '/products' },
+    { id: 'ed-1', img: '/img/brochas-maquillaje.webp', label: 'Ver todos',     tag: 'Nueva Colección', link: '/products/' },
+    { id: 'ed-2', img: '/img/maquillaje-artista.webp', label: 'Labios',        tag: 'Tendencia',       link: '/products/' },
+    { id: 'ed-3', img: '/img/rostro-maquillaje.webp', label: 'Comprar ahora', tag: 'Más vendido',     link: '/products/' },
   ],
   editorialTitle:   'Vive el glam',
   editorialEyebrow: 'Editorial',

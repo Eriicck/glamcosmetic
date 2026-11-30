@@ -30,10 +30,3 @@
   for = "/admin/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
-
-# Fotos que pasaron de .jpg a .webp (por si algún enlace viejo las pide)
-[[redirects]]
-  from = "/img/:name.jpg"
-  to = "/img/:name.webp"
-  status = 301
-  force = false

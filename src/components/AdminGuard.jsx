@@ -9,7 +9,7 @@ export default function AdminGuard() {
 
   useEffect(() => onAuthStateChanged(getAppAuth(), user => {
     if (user) setStatus('ok');
-    else { setStatus('no'); window.location.replace('/admin/login'); }
+    else { setStatus('no'); window.location.replace('/admin/login/'); }
   }), []);
 
   if (status !== 'ok') return (

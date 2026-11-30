@@ -4,7 +4,7 @@ import { useCart, openCart, useHydrated } from '../lib/cart';
 
 const NAV_LINKS = [
   { label: 'Inicio',    href: '/' },
-  { label: 'Productos', href: '/products' },
+  { label: 'Productos', href: '/products/' },
   { label: 'Nosotros',  href: '/#nosotros' },
 ];
 

@@ -17,7 +17,7 @@ export default function CartDrawer() {
 
   if (!isOpen) return null;
 
-  const onProductsPage = typeof window !== 'undefined' && window.location.pathname.startsWith('/products');
+  const onProductsPage = typeof window !== 'undefined' && window.location.pathname.startsWith('/products/');
 
   return (
     <div className="fixed inset-0 z-[60] flex" role="dialog" aria-modal="true" aria-label="Carrito de compras">
@@ -53,7 +53,7 @@ export default function CartDrawer() {
               <p className="text-sm text-gray-500">Tu carrito está vacío.</p>
               {onProductsPage
                 ? <button onClick={closeCart} className="text-sm text-[#D2006E] underline underline-offset-2">Seguir explorando</button>
-                : <a href="/products" className="inline-block text-sm text-[#D2006E] underline underline-offset-2">Explorar productos</a>}
+                : <a href="/products/" className="inline-block text-sm text-[#D2006E] underline underline-offset-2">Explorar productos</a>}
             </div>
           ) : (
             cart.map(item => {
@@ -111,7 +111,7 @@ export default function CartDrawer() {
                 <span className="text-sm text-gray-400 ml-1">USD</span>
               </div>
             </div>
-            <a href="/checkout" onClick={closeCart}
+            <a href="/checkout/" onClick={closeCart}
               className="block text-center w-full bg-[#D2006E] text-white py-4 text-sm font-bold tracking-[0.12em] uppercase hover:bg-[#E5108A] transition-colors duration-300 rounded-full shadow-lg shadow-[#D2006E]/25">
               Finalizar pedido
             </a>

@@ -97,7 +97,7 @@ export default function Checkout() {
             Tu pedido fue enviado por WhatsApp. Nos pondremos en contacto para confirmar los detalles. ¡Gracias por tu compra! 💄
           </p>
           <a
-            href="/products"
+            href="/products/"
             className="inline-flex items-center gap-2 bg-[#D2006E] text-white text-sm font-bold tracking-[0.12em] md:tracking-[0.2em] uppercase px-8 py-4 rounded-full hover:bg-[#E5108A] transition-colors shadow-lg shadow-[#D2006E]/25"
           >
             Seguir comprando
@@ -125,7 +125,7 @@ export default function Checkout() {
           </div>
           <h1 className="glam-title font-bold text-gray-900 mb-3 text-3xl">Tu carrito está vacío</h1>
           <p className="text-sm text-gray-500 leading-relaxed mb-8">Agrega tus productos favoritos y vuelve aquí para enviar tu pedido por WhatsApp.</p>
-          <a href="/products" className="inline-flex items-center gap-2 bg-[#D2006E] text-white text-sm font-bold tracking-[0.12em] uppercase px-8 py-4 rounded-full hover:bg-[#E5108A] transition-colors shadow-lg shadow-[#D2006E]/25">
+          <a href="/products/" className="inline-flex items-center gap-2 bg-[#D2006E] text-white text-sm font-bold tracking-[0.12em] uppercase px-8 py-4 rounded-full hover:bg-[#E5108A] transition-colors shadow-lg shadow-[#D2006E]/25">
             Ver productos
           </a>
         </div>
@@ -139,7 +139,7 @@ export default function Checkout() {
       {/* Navbar checkout */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-pink-100">
         <div className="max-w-6xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
-          <a href="/products"
+          <a href="/products/"
             className="flex items-center gap-1 py-2 text-sm text-gray-500 hover:text-[#D2006E] transition-colors">
             <ChevronLeft size={16} /> Seguir comprando
           </a>

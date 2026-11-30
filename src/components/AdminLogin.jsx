@@ -17,7 +17,7 @@ export default function AdminLogin() {
   const auth      = getAppAuth();
 
   // Si ya hay sesión iniciada, ir directo al panel
-  useEffect(() => onAuthStateChanged(auth, user => { if (user) window.location.replace('/admin'); }), [auth]);
+  useEffect(() => onAuthStateChanged(auth, user => { if (user) window.location.replace('/admin/'); }), [auth]);
 
   const [email,    setEmail]    = useState('');
   const [password, setPassword] = useState('');
@@ -31,7 +31,7 @@ export default function AdminLogin() {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password);
-      window.location.replace('/admin');
+      window.location.replace('/admin/');
     } catch (err) {
       setError(ERRORS[err?.code] || 'No pudimos iniciar sesión. Intenta de nuevo.');
       setLoading(false);

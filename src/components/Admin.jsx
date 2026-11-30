@@ -352,7 +352,7 @@ function SettingsDrawer({ isOpen, onClose, config, onChange }) {
             const edit   = (i,k,v) => upd(eds.map((e,idx)=>idx===i?{...e,[k]:v}:e));
             const remove = i => upd(eds.filter((_,idx)=>idx!==i));
             const move   = (i,d) => { const arr=[...eds],j=i+d; if(j<0||j>=arr.length)return; [arr[i],arr[j]]=[arr[j],arr[i]]; upd(arr); };
-            const add    = () => upd([...eds,{id:uid(),img:'',label:'Ver más',tag:'Nuevo',link:'/products'}]);
+            const add    = () => upd([...eds,{id:uid(),img:'',label:'Ver más',tag:'Nuevo',link:'/products/'}]);
             return (
               <div className="space-y-5">
                 <div className={S.card}>
@@ -374,7 +374,7 @@ function SettingsDrawer({ isOpen, onClose, config, onChange }) {
                         <Field label="URL imagen"><input className={S.input} value={ed.img||''} onChange={e=>edit(i,'img',e.target.value)} placeholder="https://..."/></Field>
                         <Field label="Etiqueta"><input className={S.input} value={ed.tag||''} onChange={e=>edit(i,'tag',e.target.value)} placeholder="Más vendido"/></Field>
                         <Field label="Botón"><input className={S.input} value={ed.label||''} onChange={e=>edit(i,'label',e.target.value)}/></Field>
-                        <Field label="Link"><input className={S.input} value={ed.link||''} onChange={e=>edit(i,'link',e.target.value)} placeholder="/products"/></Field>
+                        <Field label="Link"><input className={S.input} value={ed.link||''} onChange={e=>edit(i,'link',e.target.value)} placeholder="/products/"/></Field>
                       </div>
                       <button onClick={()=>remove(i)} className={S.btnDanger}><Trash2 size={14}/></button>
                     </div>
@@ -1147,7 +1147,7 @@ const handleSave = async () => {
 
   const handleLogout = async () => {
     await signOut(getAppAuth());
-    window.location.replace('/admin/login');
+    window.location.replace('/admin/login/');
   };
 
   return (
