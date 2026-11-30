@@ -1,9 +1,32 @@
 [build]
-  command   = "npm run build"
-  publish   = "dist"
+  command = "npm run build"
+  publish = "dist"
 
-# ── SPA: todas las rutas van a index.html ──────────────────
-[[redirects]]
-  from   = "/*"
-  to     = "/index.html"
-  status = 200
+[build.environment]
+  NODE_VERSION = "24"
+
+# Archivos con nombre único (JS/CSS generados): se pueden guardar en caché por un año
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Fotos locales: caché de una semana
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# Seguridad básica
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+
+# El panel no debe aparecer en Google
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

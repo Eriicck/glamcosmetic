@@ -1,0 +1,23 @@
+---
+// Pie de página liviano (HTML puro, sin JavaScript) para las páginas internas.
+import { WHATSAPP_NUMBER } from '../lib/data';
+const year = new Date().getFullYear();
+---
+<footer class="bg-[#0C0210] text-white/65 mt-16 md:mt-24 px-5 md:px-10 py-12">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-8 md:items-center md:justify-between">
+    <div>
+      <img src="/glamblancoadmin.svg" alt="GLAM" width="110" height="32" class="h-8 w-auto mb-1" loading="lazy" />
+      <p class="glam-title italic text-[#D2006E] text-lg">Cosmetic</p>
+    </div>
+    <nav aria-label="Pie de página" class="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+      <a href="/" class="py-1 hover:text-[#D2006E] transition-colors">Inicio</a>
+      <a href="/products/" class="py-1 hover:text-[#D2006E] transition-colors">Productos</a>
+      <a href="/#nosotros" class="py-1 hover:text-[#D2006E] transition-colors">Nosotros</a>
+      <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer" class="py-1 hover:text-[#D2006E] transition-colors">WhatsApp</a>
+    </nav>
+  </div>
+  <div class="max-w-7xl mx-auto mt-10 pt-6 border-t border-white/10 flex flex-col md:flex-row justify-between gap-2 text-xs">
+    <p>© {year} GLAM Cosmetic. Todos los derechos reservados.</p>
+    <p>Belleza · Glamour · Venezuela</p>
+  </div>
+</footer>

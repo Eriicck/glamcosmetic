@@ -1,0 +1,7 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AdminGuard from '../../components/AdminGuard.jsx';
+---
+<Layout title="Panel de administración | GLAM" noindex withCart={false} bodyClass="bg-[#FDF4F8]">
+  <AdminGuard client:only="react" />
+</Layout>

@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+/* ── Base ─────────────────────────────────────────────────── */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+img { max-width: 100%; }
+.glam-title { font-family: 'Playfair Display', Georgia, serif; }
+
+/* ══ ESCALA FLUIDA ═══════════════════════════════════════════
+   Los tamaños se adaptan al ANCHO y a la ALTURA real de la pantalla
+   (svh = alto visible sin barras del navegador). Así una laptop baja
+   (1366×768 o 125 % de zoom en Windows) no ve títulos gigantes.
+   rem = respeta el tamaño de letra que el usuario elija en su navegador. */
+:root {
+  --gutter:      clamp(1.25rem, 4vw, 2.75rem);              /* margen lateral */
+  --section-y:   clamp(3.5rem, min(7vw, 11svh), 7rem);      /* aire entre secciones */
+  --radius-card: clamp(1rem, 1.4vw, 1.5rem);
+
+  --fs-display:  clamp(2.3rem, min(4.2vw, 7svh) + .5rem, 4.5rem); /* titular grande */
+  --fs-h2:       clamp(1.75rem, min(2.4vw, 4.6svh) + .75rem, 3rem);   /* título de sección */
+  --fs-h3:       clamp(1.15rem, .6vw + .95rem, 1.5rem);
+  --fs-lead:     clamp(.98rem, .35vw + .88rem, 1.13rem);      /* texto destacado */
+  --fs-eyebrow:  clamp(.72rem, .15vw + .66rem, .8rem);        /* etiqueta pequeña */
+  --fs-logo-hero: clamp(3.25rem, min(9vw, 13svh), 6.5rem);
+}
+
+@layer components {
+  .gutter     { padding-inline: var(--gutter); }
+  .section-y  { padding-block: var(--section-y); }
+  .fs-display { font-size: var(--fs-display); line-height: 1.04; letter-spacing: -.01em; }
+  .fs-h2      { font-size: var(--fs-h2); line-height: 1.1; letter-spacing: -.005em; }
+  .fs-h3      { font-size: var(--fs-h3); line-height: 1.25; }
+  .fs-lead    { font-size: var(--fs-lead); line-height: 1.65; }
+  .fs-hero-logo { height: var(--fs-logo-hero); width: auto; }
+  .rounded-card { border-radius: var(--radius-card); }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  /* Etiqueta de sección con líneas decorativas: — EXPLORAR — */
+  .glam-eyebrow {
+    display: inline-flex; align-items: center; gap: .7rem;
+    font-size: var(--fs-eyebrow); font-weight: 600; text-transform: uppercase;
+    letter-spacing: .22em; color: #D2006E;
+  }
+  .glam-eyebrow::before, .glam-eyebrow::after {
+    content: ''; width: 1.6rem; height: 1px; background: currentColor; opacity: .55;
+  }
+  .glam-eyebrow.on-dark { color: #FF7AB8; }
+  .glam-eyebrow.left::before { display: none; }
+  .glam-eyebrow.left::after  { width: 2.5rem; }
+  @media (min-width: 768px) { .glam-eyebrow { letter-spacing: .32em; } }
+}
+
+/* Marquesina de marcas: se desvanece en los bordes y se pausa al pasar el mouse */
+.glam-marquee { mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.glam-marquee:hover > * { animation-play-state: paused !important; }
+
+/* Botón flotante de WhatsApp */
+.glam-wa {
+  position: fixed; z-index: 40;
+  right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom));
+  width: 3.5rem; height: 3.5rem; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  background: #25D366; color: #fff; box-shadow: 0 10px 25px -8px rgba(37,211,102,.7);
+  transition: transform .25s ease, box-shadow .25s ease;
+  animation: glamPop .5s 1.2s cubic-bezier(.22,.61,.36,1) both;
+}
+.glam-wa:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 14px 30px -8px rgba(37,211,102,.8); }
+.glam-wa .glam-wa-label {
+  position: absolute; right: calc(100% + .6rem); white-space: nowrap;
+  background: #0C0210; color: #fff; font-size: .8rem; font-weight: 600;
+  padding: .45rem .8rem; border-radius: 999px; opacity: 0; transform: translateX(6px);
+  transition: opacity .2s, transform .2s; pointer-events: none;
+}
+.glam-wa:hover .glam-wa-label, .glam-wa:focus-visible .glam-wa-label { opacity: 1; transform: none; }
+
+/* iOS hace zoom al escribir si el texto del campo es menor a 16px */
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+
+/* Foco visible al navegar con teclado */
+:focus-visible { outline: 2px solid #D2006E; outline-offset: 3px; border-radius: 4px; }
+
+/* Enlace "Saltar al contenido" (solo aparece con teclado) */
+.glam-skip {
+  position: fixed; left: 12px; top: -60px; z-index: 100;
+  background: #D2006E; color: #fff; padding: 10px 16px; border-radius: 999px;
+  font-size: 14px; font-weight: 600; transition: top .2s;
+}
+.glam-skip:focus { top: 12px; }
+
+/* Transición suave entre páginas (navegadores compatibles) */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+
+/* ── Animaciones de entrada al hacer scroll ──────────────────
+   Uso: className="glam-reveal" (+ glam-reveal-d1..d4 para escalonar).
+   El hook useScrollReveal (App.jsx) agrega .glam-revealed al entrar en pantalla. */
+@layer components {
+  .glam-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity .8s cubic-bezier(.22, .61, .36, 1),
+      transform .8s cubic-bezier(.22, .61, .36, 1);
+    will-change: opacity, transform;
+  }
+  .glam-reveal.glam-revealed { opacity: 1; transform: none; will-change: auto; }
+
+  /* Variante sutil (Admin) */
+  .glam-reveal-soft { transform: translateY(12px); transition-duration: .5s; }
+
+  .glam-reveal-d1 { transition-delay: .08s; }
+  .glam-reveal-d2 { transition-delay: .16s; }
+  .glam-reveal-d3 { transition-delay: .24s; }
+  .glam-reveal-d4 { transition-delay: .32s; }
+}
+
+/* ── Entrada del hero: solo CSS, no espera a JavaScript ───── */
+@keyframes glamHeroIn { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+.glam-hero-in { animation: glamHeroIn .9s cubic-bezier(.22,.61,.36,1) both; }
+.glam-hero-d1 { animation-delay: .1s; }
+.glam-hero-d2 { animation-delay: .2s; }
+.glam-hero-d3 { animation-delay: .3s; }
+.glam-hero-d4 { animation-delay: .4s; }
+
+/* ── Entradas de paneles y ventanas ─────────────────────── */
+@keyframes glamSlideIn { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes glamPop     { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes glamFade    { from { opacity: 0; } to { opacity: 1; } }
+.glam-slide-in { animation: glamSlideIn .38s cubic-bezier(.22,.61,.36,1) both; }
+.glam-pop      { animation: glamPop .35s cubic-bezier(.22,.61,.36,1) both; }
+.glam-fade     { animation: glamFade .3s ease both; }
+
+/* Si el usuario pidió "reducir movimiento", sin animaciones */
+@media (prefers-reduced-motion: reduce) {
+  .glam-reveal, .glam-reveal.glam-revealed {
+    opacity: 1 !important; transform: none !important; transition: none !important;
+  }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
+
+/* ── Fondos "fijos" (parallax CSS) ───────────────────────────
+   iOS no soporta background-attachment: fixed y lo agranda enorme. */
+@media (hover: none), (max-width: 767px) {
+  .glam-bg-fixed { background-attachment: scroll !important; }
+}

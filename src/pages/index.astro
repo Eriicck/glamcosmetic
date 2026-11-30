@@ -1,0 +1,29 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Home from '../components/Home.jsx';
+import { loadSiteConfig } from '../lib/buildData';
+import { DEFAULT_CONFIG, prepareConfig } from '../lib/siteConfig';
+import { WHATSAPP_NUMBER } from '../lib/data';
+
+const initialConfig = (await loadSiteConfig()) || DEFAULT_CONFIG;
+const ready = prepareConfig({ ...DEFAULT_CONFIG, ...initialConfig });
+const firstSlide = ready.hero?.mode !== 'video' ? ready.hero?.slides?.[0]?.src : undefined;
+const site = import.meta.env.SITE;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Store',
+  name: 'GLAM Cosmetic',
+  description: 'Maquillaje y skincare originales. Envíos a domicilio y retiro en tienda.',
+  url: site,
+  logo: new URL('/glam-negro.svg', site).href,
+  image: new URL('/img/og-glam.jpg', site).href,
+  telephone: `+${WHATSAPP_NUMBER}`,
+  address: { '@type': 'PostalAddress', addressCountry: 'VE' },
+  sameAs: [ready.general?.instagramUrl, ready.general?.facebookUrl].filter(u => u && u !== '#'),
+};
+---
+<Layout preloadImage={firstSlide?.startsWith('/') ? firstSlide : undefined}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <Home client:load initialConfig={initialConfig} />
+</Layout>

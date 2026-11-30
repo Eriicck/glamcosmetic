@@ -1,16 +1,42 @@
-# React + Vite
+# GLAM Cosmetic — tienda web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Sitio hecho con **Astro** + componentes de **React**, datos en **Firebase** y publicado en **Netlify**.
 
-Currently, two official plugins are available:
+## Cómo trabajar en tu computadora
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Todos los comandos se corren en una terminal **dentro de la carpeta `glamweb`**
+(`C:\Users\DELL\Documents\Paginas\GLAM Cosmetic\glamweb`).
 
-## React Compiler
+| Para…                                   | Comando           | Dónde se ve              |
+|-----------------------------------------|-------------------|--------------------------|
+| Instalar dependencias (solo la 1.ª vez) | `npm install`     | —                        |
+| Ver la web mientras editas              | `npm run dev`     | http://localhost:4321    |
+| Generar la versión final                | `npm run build`   | carpeta `dist/`          |
+| Probar la versión final                 | `npm run preview` | http://localhost:4321    |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Netlify ejecuta `npm run build` solo cada vez que se sube un cambio a GitHub.
 
-## Expanding the ESLint configuration
+## Estructura
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```
+src/
+  pages/            Una página por ruta: /, /products, /checkout, /admin, /admin/login, 404
+  layouts/          Layout.astro: <head>, SEO, fuentes, carrito y animaciones comunes
+  components/       Componentes React (portada, tienda, checkout, carrito, admin…)
+  lib/
+    cart.js         Carrito compartido entre páginas (se guarda en el navegador)
+    firebase.js     Productos, pedidos y configuración en Firebase
+    configLite.js   Lectura liviana de la configuración de portada
+    auth.js         Inicio de sesión del panel
+    siteConfig.js   Textos e imágenes por defecto de la portada
+    images.js       Fotos locales (public/img) y sus textos alternativos
+    reveal.js       Animaciones de entrada al hacer scroll
+public/img/         Fotos del sitio (WebP)
+```
+
+## Cómo se actualiza el contenido
+
+- **Al publicar**, la portada y el catálogo se generan con lo que haya en Firebase
+  (HTML listo para Google y carga rápida).
+- **En el navegador**, la portada y los productos se actualizan solos con lo último guardado
+  en el Admin, sin necesidad de volver a publicar.
