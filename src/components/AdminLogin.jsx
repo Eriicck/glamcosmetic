@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { signInWithEmailAndPassword, onAuthStateChanged } from 'firebase/auth';
-import { Eye, EyeOff, AlertCircle, ArrowLeft } from 'lucide-react';
+import { signInWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail } from 'firebase/auth';
+import { Eye, EyeOff, AlertCircle, ArrowLeft, MailCheck } from 'lucide-react';
 import { getAppAuth } from '../lib/auth';
 
 const ERRORS = {
@@ -11,6 +11,7 @@ const ERRORS = {
   'auth/too-many-requests':      'Demasiados intentos. Espera unos minutos e intenta de nuevo.',
   'auth/network-request-failed': 'Sin conexión. Revisa tu internet e intenta de nuevo.',
   'auth/user-disabled':          'Esta cuenta está desactivada.',
+  'auth/missing-email':          'Escribe tu email.',
 };
 
 export default function AdminLogin() {
@@ -24,10 +25,31 @@ export default function AdminLogin() {
   const [showPass, setShowPass] = useState(false);
   const [error,    setError]    = useState('');
   const [loading,  setLoading]  = useState(false);
+  const [resetMsg, setResetMsg] = useState('');
+  const [sending,  setSending]  = useState(false);
+
+  // "Olvidé mi contraseña": Firebase envía un correo con un enlace para crear una nueva.
+  // El mensaje es el mismo exista o no la cuenta (así nadie puede averiguar qué emails están registrados).
+  const handleReset = async () => {
+    setError(''); setResetMsg('');
+    const mail = email.trim();
+    if (!mail) { setError('Escribe tu email arriba y vuelve a tocar "¿Olvidaste tu contraseña?".'); document.getElementById('login-email')?.focus(); return; }
+    setSending(true);
+    try {
+      await sendPasswordResetEmail(auth, mail);
+    } catch (err) {
+      if (['auth/invalid-email', 'auth/too-many-requests', 'auth/network-request-failed', 'auth/missing-email'].includes(err?.code)) {
+        setError(ERRORS[err.code]); setSending(false); return;
+      }
+      // auth/user-not-found u otros: no se revela si la cuenta existe
+    }
+    setSending(false);
+    setResetMsg(`Si ${mail} tiene una cuenta, te enviamos un correo para crear una nueva contraseña. Revisa también la carpeta de spam.`);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError(''); setResetMsg('');
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password);
@@ -131,10 +153,11 @@ export default function AdminLogin() {
 
             {/* Email */}
             <div className="anim-fade-up anim-delay-1">
-              <label className="text-[12px] md:text-[10px] font-semibold tracking-[0.18em] md:tracking-[0.3em] uppercase text-[#D2006E]/80 block mb-2">
+              <label htmlFor="login-email" className="text-[12px] md:text-[10px] font-semibold tracking-[0.18em] md:tracking-[0.3em] uppercase text-[#D2006E]/80 block mb-2">
                 Email
               </label>
               <input
+                id="login-email"
                 type="email" value={email}
                 onChange={e => setEmail(e.target.value)}
                 placeholder="tu@email.com" required
@@ -144,22 +167,37 @@ export default function AdminLogin() {
 
             {/* Contraseña */}
             <div className="anim-fade-up anim-delay-2">
-              <label className="text-[12px] md:text-[10px] font-semibold tracking-[0.18em] md:tracking-[0.3em] uppercase text-[#D2006E]/80 block mb-2">
+              <label htmlFor="login-pass" className="text-[12px] md:text-[10px] font-semibold tracking-[0.18em] md:tracking-[0.3em] uppercase text-[#D2006E]/80 block mb-2">
                 Contraseña
               </label>
               <div className="relative">
                 <input
+                  id="login-pass"
                   type={showPass ? 'text' : 'password'} value={password}
                   onChange={e => setPassword(e.target.value)}
                   placeholder="••••••••" required
                   className="glam-input pr-8" autoComplete="current-password"
                 />
-                <button type="button" onClick={() => setShowPass(s => !s)}
+                <button type="button" onClick={() => setShowPass(s => !s)} aria-label={showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   className="absolute right-0 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60 transition-colors">
                   {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
               </div>
+              <div className="mt-3 text-right">
+                <button type="button" onClick={handleReset} disabled={sending}
+                  className="text-xs text-white/55 hover:text-[#FF7AB8] underline-offset-4 hover:underline transition-colors disabled:opacity-50">
+                  {sending ? 'Enviando correo…' : '¿Olvidaste tu contraseña?'}
+                </button>
+              </div>
             </div>
+
+            {/* Confirmación de correo enviado */}
+            {resetMsg && (
+              <div role="status" className="flex items-start gap-2 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-4 py-3">
+                <MailCheck size={15} className="text-emerald-400 flex-shrink-0 mt-0.5" />
+                <p className="text-emerald-300 text-xs leading-relaxed">{resetMsg}</p>
+              </div>
+            )}
 
             {/* Error */}
             {error && (
