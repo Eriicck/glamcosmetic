@@ -3,5 +3,10 @@ import Layout from '../layouts/Layout.astro';
 import Checkout from '../components/Checkout.jsx';
 ---
 <Layout title="Finalizar pedido | GLAM Cosmetic" description="Completa tus datos y envía tu pedido por WhatsApp." noindex withWhatsApp={false}>
-  <Checkout client:only="react" />
+  <Checkout client:only="react">
+    <div slot="fallback" class="min-h-[100svh] flex items-center justify-center bg-white" aria-busy="true">
+      <svg class="animate-spin w-7 h-7 text-[#D2006E]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
+      <span class="sr-only">Cargando…</span>
+    </div>
+  </Checkout>
 </Layout>
