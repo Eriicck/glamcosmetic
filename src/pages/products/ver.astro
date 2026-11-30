@@ -1,0 +1,15 @@
+---
+// Respaldo para productos creados después de la última publicación:
+// Netlify muestra esta página para cualquier /products/<algo>/ que todavía no exista,
+// y el producto se busca en Firebase desde el navegador.
+import Layout from '../../layouts/Layout.astro';
+import ProductPage from '../../components/ProductPage.jsx';
+import SiteFooter from '../../components/SiteFooter.astro';
+const site = import.meta.env.SITE;
+---
+<Layout title="Producto | GLAM Cosmetic" noindex withWhatsApp={false}>
+  <ProductPage client:only="react" siteUrl={site}>
+    <div slot="fallback" class="min-h-[100svh]"></div>
+  </ProductPage>
+  <SiteFooter />
+</Layout>

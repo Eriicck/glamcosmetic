@@ -24,6 +24,14 @@ export function subscribeProducts(onUpdate, onError) {
   );
 }
 
+// ── PRODUCTO — uno solo, en tiempo real (página de producto) ──
+export function subscribeProduct(id, onUpdate, onError) {
+  return onSnapshot(doc(db, 'products', id),
+    snap => onUpdate(snap.exists() ? { id: snap.id, ...snap.data() } : null),
+    err  => { console.error('subscribeProduct:', err); onError?.(err); }
+  );
+}
+
 // ── PRODUCTO — crear ───────────────────────────────────────
 export async function createProduct(data) {
   const ref = await addDoc(collection(db, 'products'), {
