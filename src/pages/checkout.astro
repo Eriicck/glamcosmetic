@@ -2,6 +2,6 @@
 import Layout from '../layouts/Layout.astro';
 import Checkout from '../components/Checkout.jsx';
 ---
-<Layout title="Finalizar pedido | GLAM Cosmetic" description="Completa tus datos y envía tu pedido por WhatsApp." noindex>
+<Layout title="Finalizar pedido | GLAM Cosmetic" description="Completa tus datos y envía tu pedido por WhatsApp." noindex withWhatsApp={false}>
   <Checkout client:only="react" />
 </Layout>

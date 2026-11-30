@@ -156,7 +156,7 @@ function ProductCard({ product, index = 0, onAddToCart, onOpenModal }) {
   return (
     <div className={`glam-reveal glam-reveal-d${(index % 4) + 1} group flex flex-col cursor-pointer`} onClick={() => onOpenModal(product)}
       role="button" tabIndex={0} aria-label={`Ver ${product.name}`} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpenModal(product); } }}>
-      <div className="relative overflow-hidden rounded-2xl bg-[#FDF4F8] mb-3" style={{aspectRatio:'3/4'}}>
+      <div className="relative overflow-hidden rounded-card bg-[#FDF4F8] mb-3 ring-1 ring-pink-100/70 group-hover:shadow-xl group-hover:shadow-pink-200/40 transition-shadow duration-500" style={{aspectRatio:'4/5'}}>
         {product.image
           ? <img src={product.image} alt={product.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy"/>
           : <div className="w-full h-full flex items-center justify-center text-gray-300"><ShoppingCart size={32} strokeWidth={1}/></div>}
@@ -166,7 +166,14 @@ function ProductCard({ product, index = 0, onAddToCart, onOpenModal }) {
           {product.lowStock && <span className="text-[11px] md:text-[10px] font-bold bg-amber-400 text-white px-2 py-0.5 rounded-full uppercase">Poco stock</span>}
           {product.stock===false && <span className="text-[11px] md:text-[10px] font-bold bg-gray-400 text-white px-2 py-0.5 rounded-full uppercase">Agotado</span>}
         </div>
-        <div className="absolute bottom-3 left-3 right-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
+        {/* Celular: botón redondo siempre visible */}
+        {product.stock!==false && (
+          <button onClick={e=>{e.stopPropagation();onAddToCart(product,1);}} aria-label={`Agregar ${product.name} al carrito`}
+            className="[@media(hover:hover)]:hidden absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-white/95 text-[#D2006E] shadow-md flex items-center justify-center active:scale-95 transition-transform">
+            <Plus size={18}/>
+          </button>
+        )}
+        <div className="[@media(hover:none)]:hidden absolute bottom-3 left-3 right-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
           <button disabled={product.stock===false}
             onClick={e=>{e.stopPropagation();if(product.stock!==false)onAddToCart(product,1);}}
             className={`w-full py-2.5 text-xs font-bold tracking-widest uppercase rounded-xl transition-colors flex items-center justify-center gap-2
@@ -269,35 +276,51 @@ export default function Products({ initialProducts = [] }) {
   const handleAddToCart = (product, qty = 1) => addToCart(product, qty);
 
   return (
-    <div className="min-h-[100svh] bg-white text-gray-900 overflow-x-hidden">
+    <div className="min-h-[100svh] bg-white text-gray-900 overflow-x-clip">
 
       <SiteHeader variant="solid" current="/products/" />
 
-      <main id="contenido" className="w-full max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-10">
-        <div className="mb-8 text-center glam-reveal">
-          <p className="text-[#D2006E] text-[12px] md:text-[10px] tracking-[0.18em] md:tracking-[0.4em] uppercase mb-2 font-semibold">Catálogo</p>
-          <h1 className="glam-title font-bold tracking-tight" style={{fontSize:'clamp(1.75rem, 2.5vw + 1rem, 2.5rem)'}}>
+      {/* Banda de título */}
+      <div className="relative overflow-hidden bg-gradient-to-b from-[#FDF4F8] to-white">
+        <div className="absolute -top-24 right-[-6rem] w-80 h-80 rounded-full bg-[#D2006E]/10 blur-3xl pointer-events-none"/>
+        <div className="relative max-w-7xl mx-auto gutter pt-[clamp(2rem,6svh,3.5rem)] pb-[clamp(1.5rem,4svh,2.5rem)] text-center glam-reveal">
+          <p className="glam-eyebrow mb-4">Catálogo</p>
+          <h1 className="glam-title fs-h2 font-bold text-[#0D0D12]">
             {selectedCats.length===1 ? <>Productos de <em className="italic font-normal text-[#D2006E] capitalize">{selectedCats[0]}</em></> : <>Todos los <em className="italic font-normal text-[#D2006E]">productos</em></>}
           </h1>
+          {ALL_CATS.length > 0 && (
+            <div className="mt-6 flex gap-2 justify-start md:justify-center overflow-x-auto -mx-[var(--gutter)] px-[var(--gutter)] pb-1 [scrollbar-width:none]">
+              <button onClick={()=>{setSelectedCats([]);setCurrentPage(1);}}
+                className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${selectedCats.length===0?'bg-[#0C0210] text-white border-[#0C0210]':'bg-white text-gray-700 border-pink-100 hover:border-[#D2006E]'}`}>Todo</button>
+              {ALL_CATS.map(c=>{
+                const on = selectedCats.map(lower).includes(lower(c));
+                return <button key={c} onClick={()=>{setSelectedCats(on?[]:[c]);setCurrentPage(1);}} aria-pressed={on}
+                  className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold border capitalize transition-colors ${on?'bg-[#D2006E] text-white border-[#D2006E]':'bg-white text-gray-700 border-pink-100 hover:border-[#D2006E]'}`}>{c}</button>;
+              })}
+            </div>
+          )}
         </div>
+      </div>
 
-        <div className="border-t border-pink-100 pt-6 mb-6">
+      <main id="contenido" className="w-full max-w-7xl mx-auto gutter pb-8 md:pb-12">
+        {/* Barra de herramientas fija al hacer scroll */}
+        <div className="sticky top-14 z-30 -mx-[var(--gutter)] px-[var(--gutter)] py-3 mb-6 bg-white/90 backdrop-blur-md border-b border-pink-100">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-sm text-gray-500 flex-shrink-0" aria-live="polite">{filtered.length} {filtered.length===1?'producto':'productos'}</span>
-            <div className="flex items-center gap-2 flex-wrap">
-              <div className="relative">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"/>
-                <input type="search" aria-label="Buscar productos" placeholder="Buscar..." value={search}
+            <span className="text-sm text-gray-500 flex-shrink-0" aria-live="polite"><strong className="text-gray-900">{filtered.length}</strong> {filtered.length===1?'producto':'productos'}</span>
+            <div className="flex items-center gap-2 flex-1 sm:flex-none justify-end">
+              <div className="relative flex-1 sm:flex-none">
+                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"/>
+                <input type="search" aria-label="Buscar productos" placeholder="Buscar…" value={search}
                   onChange={e=>{setSearch(e.target.value);setCurrentPage(1);}}
-                  className="pl-8 pr-3 py-2 border border-pink-100 rounded-full text-sm focus:outline-none focus:border-[#D2006E] transition-colors w-36 md:w-52"/>
+                  className="pl-9 pr-3 h-10 border border-pink-100 rounded-full text-sm focus:outline-none focus:border-[#D2006E] transition-colors w-full sm:w-56 bg-white"/>
               </div>
               <select aria-label="Ordenar productos" value={sortBy} onChange={e=>setSortBy(e.target.value)}
-                className="border border-pink-100 rounded-full py-2 px-3 text-xs md:text-sm text-gray-700 focus:outline-none cursor-pointer bg-white max-w-[140px] md:max-w-none">
+                className="hidden sm:block border border-pink-100 rounded-full h-10 px-3 text-sm text-gray-700 focus:outline-none cursor-pointer bg-white">
                 {SORT_OPTIONS.map(o=><option key={o}>{o}</option>)}
               </select>
-              <button onClick={()=>setFilterOpen(true)}
-                className="flex items-center gap-1.5 text-sm font-semibold border border-pink-100 rounded-full py-2 px-3 hover:border-[#D2006E] hover:text-[#D2006E] transition-colors flex-shrink-0">
-                <SlidersHorizontal size={14}/> Filtrar {hasFilters && <span className="w-2 h-2 bg-[#D2006E] rounded-full"/>}
+              <button onClick={()=>setFilterOpen(true)} aria-label="Filtrar y ordenar"
+                className="relative flex items-center gap-1.5 text-sm font-semibold border border-pink-100 rounded-full h-10 px-3.5 hover:border-[#D2006E] hover:text-[#D2006E] transition-colors flex-shrink-0 bg-white">
+                <SlidersHorizontal size={15}/> <span className="hidden sm:inline">Filtrar</span> {hasFilters && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#D2006E] rounded-full ring-2 ring-white"/>}
               </button>
             </div>
           </div>
@@ -335,13 +358,13 @@ export default function Products({ initialProducts = [] }) {
             {hasFilters && <button onClick={clearFilters} className="mt-3 text-xs text-[#D2006E] underline underline-offset-2">Limpiar filtros</button>}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 lg:grid-cols-4 md:gap-x-6 md:gap-y-12">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 md:gap-x-6 md:gap-y-10">
             {currentProducts.map((p,i)=><ProductCard key={p.id} index={i} product={p} onAddToCart={handleAddToCart} onOpenModal={setSelectedProduct}/>)}
           </div>
         )}
 
         {totalPages>1 && (
-          <div className="mt-20 flex items-center justify-center gap-2 text-sm">
+          <div className="mt-[clamp(2.5rem,8svh,4.5rem)] flex items-center justify-center gap-2 text-sm">
             <button onClick={()=>handlePageChange(currentPage-1)} disabled={currentPage===1}
               className="w-9 h-9 rounded-full border border-pink-100 flex items-center justify-center hover:border-[#D2006E] disabled:opacity-30 transition-colors">
               <ChevronLeft size={15}/>
@@ -386,6 +409,16 @@ export default function Products({ initialProducts = [] }) {
                   </div>
                 </Accordion>
               )}
+              <Accordion title="Ordenar por" defaultOpen>
+                <div className="space-y-3 pt-1">
+                  {SORT_OPTIONS.map(o=>(
+                    <label key={o} className="flex items-center gap-3 cursor-pointer group">
+                      <input type="radio" name="orden" checked={sortBy===o} onChange={()=>setSortBy(o)} className="w-4 h-4 accent-[#D2006E]"/>
+                      <span className="text-sm text-gray-600 group-hover:text-[#D2006E] transition-colors">{o}</span>
+                    </label>
+                  ))}
+                </div>
+              </Accordion>
               <Accordion title="Precio">
                 <div className="flex items-center gap-3 pt-2">
                   <div className="flex items-center border border-pink-100 rounded-lg p-2 flex-1">
