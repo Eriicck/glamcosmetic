@@ -6,7 +6,7 @@ import {
 import SiteHeader from './SiteHeader';
 import ProductCard from './ProductCard';
 import { addToCart, unitPrice } from '../lib/cart';
-import { subscribeProduct } from '../lib/firebase';
+import { subscribeProduct, subscribeProducts } from '../lib/firebase';
 import { WHATSAPP_NUMBER } from '../lib/data';
 import { idFromSlug, productUrl } from '../lib/slug';
 
@@ -30,15 +30,21 @@ export default function ProductPage({ initialProduct = null, related = [], siteU
   const [copied,  setCopied]  = useState(false);
 
   useEffect(() => {
-    const id = initialProduct?.id || idFromSlug(window.location.pathname.split('/').filter(Boolean).pop());
-    if (!id) { setStatus('missing'); return; } // eslint-disable-line react-hooks/set-state-in-effect
-    return subscribeProduct(id,
-      p => {
-        if (!p || p.visible === false) { setStatus(s => (s === 'ok' && initialProduct ? 'ok' : 'missing')); return; }
-        setProduct(p); setStatus('ok');
-        if (!initialProduct) document.title = `${p.name} | GLAM Cosmetic`;
+    // Página ya generada: se escucha ese producto para tener precio y stock al día
+    if (initialProduct) {
+      return subscribeProduct(initialProduct.id,
+        p => { if (p && p.visible !== false) setProduct(p); },
+        () => {});
+    }
+    // Página de respaldo (producto nuevo): se busca por el id de la dirección, sin distinguir mayúsculas
+    const wanted = idFromSlug(window.location.pathname.split('/').filter(Boolean).pop());
+    return subscribeProducts(
+      list => {
+        const p = list.find(x => x.id.toLowerCase() === wanted && x.visible !== false);
+        if (p) { setProduct(p); setStatus('ok'); document.title = `${p.name} | GLAM Cosmetic`; }
+        else setStatus('missing');
       },
-      () => setStatus(s => (s === 'ok' ? 'ok' : 'missing')));
+      () => setStatus('missing'));
   }, [initialProduct]);
 
   if (status === 'loading') {
