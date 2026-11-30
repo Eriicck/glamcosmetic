@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { ChevronRight, Instagram, Facebook, ArrowRight, Sparkles, MapPin, BadgeCheck, Truck, Store, MessageCircle } from 'lucide-react';
 import SiteHeader from './SiteHeader';
+import ReelsSection from './Reels';
 import { DEFAULT_CONFIG, LS_KEY, prepareConfig } from '../lib/siteConfig';
 import { getConfigLite } from '../lib/configLite';
 import { altFor, IMG } from '../lib/images';
@@ -276,6 +277,9 @@ export default function Home({ initialConfig }) {
           </div>
         </section>
       )}
+
+      {/* ══ REELS ═════════════════════════════════════════ */}
+      <ReelsSection reels={cfg.reels || []} eyebrow={cfg.reelsEyebrow || 'Descubrí'} title={cfg.reelsTitle || 'GLAM en acción'}/>
 
       {/* ══ MARCAS ════════════════════════════════════════ */}
       <section className="py-[clamp(2rem,5svh,3rem)] bg-white overflow-hidden glam-reveal">

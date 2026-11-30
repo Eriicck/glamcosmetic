@@ -15,6 +15,20 @@ export function getAdminConfig() {
 export function saveConfig(cfg) { localStorage.setItem(LS_KEY, JSON.stringify(cfg)); }
 export function uid() { return Math.random().toString(36).slice(2, 9); }
 
+// Reels que usaba el proyecto Urriola (videos alojados en otra tienda; se pueden reemplazar
+// por videos propios desde Admin → Configuración → Reels).
+export const URRIOLA_REELS = [
+  { id: 'r-1', title: '', visible: true,
+    thumb: 'https://k-wowcosmetics.myshopify.com/cdn/shop/files/preview_images/23c9b841f0954e21ba00362c3514f02d.thumbnail.0000000000_600x.jpg?v=1771942403',
+    src:   'https://k-wowcosmetics.myshopify.com/cdn/shop/videos/c/vp/23c9b841f0954e21ba00362c3514f02d/23c9b841f0954e21ba00362c3514f02d.HD-720p-1.6Mbps-76489213.mp4?v=0' },
+  { id: 'r-2', title: '', visible: true,
+    thumb: 'https://k-wowcosmetics.myshopify.com/cdn/shop/files/preview_images/bb933e0e621a4ffb91675f500aa1b7c3.thumbnail.0000000000_600x.jpg?v=1771942370',
+    src:   'https://k-wowcosmetics.myshopify.com/cdn/shop/videos/c/vp/bb933e0e621a4ffb91675f500aa1b7c3/bb933e0e621a4ffb91675f500aa1b7c3.HD-720p-1.6Mbps-76489173.mp4?v=0' },
+  { id: 'r-3', title: '', visible: true,
+    thumb: '',
+    src:   'https://k-wowcosmetics.myshopify.com/cdn/shop/videos/c/vp/bd08c2a6be7e4ad8a1377a6dda4d8829/bd08c2a6be7e4ad8a1377a6dda4d8829.HD-1080p-2.5Mbps-77820150.mp4?v=0' },
+];
+
 // ─── CONFIG POR DEFECTO ────────────────────────────────────
 export const DEFAULT_CONFIG = {
   hero: {
@@ -51,7 +65,7 @@ export const DEFAULT_CONFIG = {
   ],
   editorialTitle:   'Vive el glam',
   editorialEyebrow: 'Editorial',
-  reels: [],
+  reels: URRIOLA_REELS,
   reelsEyebrow: 'Descubrí',
   reelsTitle:   'GLAM en acción',
   general: {

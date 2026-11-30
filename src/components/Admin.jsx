@@ -29,7 +29,7 @@ import OrdersSection from './AdminOrders';
 import { getAppAuth } from '../lib/auth';
 
 
-import { LS_KEY, IMPORT_KEY, DEFAULT_CONFIG, getAdminConfig, saveConfig, uid } from '../lib/siteConfig';
+import { LS_KEY, IMPORT_KEY, DEFAULT_CONFIG, getAdminConfig, saveConfig, uid, URRIOLA_REELS } from '../lib/siteConfig';
 
 // ─── TEMA GLAM ─────────────────────────────────────────────
 const S = {
@@ -105,6 +105,37 @@ function DiscountBadge({ price, offerPrice }) {
 }
 
 // ─── MEDIA FIELD — imagen / video + Cloudinary ─────────────
+// Campo con enlace + botón "Subir" (Cloudinary)
+function UploadInput({ label, value, onChange, accept, placeholder, hint }) {
+  const [uploading, setUploading] = useState(false);
+  const [err, setErr] = useState('');
+  const handleFile = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    setErr(''); setUploading(true);
+    try { onChange(await uploadToCloudinary(file)); }
+    catch { setErr('No se pudo subir el archivo. Puede ser la configuración de Cloudinary; mientras tanto, pega un enlace.'); }
+    finally { setUploading(false); e.target.value = ''; }
+  };
+  return (
+    <Field label={label} hint={hint}>
+      <div className="flex gap-2">
+        <div className="relative flex-1 min-w-0">
+          <Link size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"/>
+          <input className={`${S.input} pl-8`} placeholder={placeholder} value={value || ''} onChange={e => onChange(e.target.value)}/>
+        </div>
+        <label className={`${S.btn} ${S.btnGhost} text-xs cursor-pointer flex-shrink-0 ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
+          {uploading
+            ? <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
+            : <Upload size={13}/>}
+          {uploading ? 'Subiendo…' : 'Subir'}
+          <input type="file" accept={accept} onChange={handleFile} className="hidden"/>
+        </label>
+      </div>
+      {err && <p className="text-xs text-red-400 mt-1">{err}</p>}
+    </Field>
+  );
+}
+
 function MediaField({ label, value, typeValue, onTypeChange, onSrcChange, hideColor = false, hint }) {
   const [uploading, setUploading] = useState(false);
   const [uploadErr, setUploadErr] = useState('');
@@ -391,32 +422,58 @@ function SettingsDrawer({ isOpen, onClose, config, onChange }) {
             const reels = config.reels || [];
             const upd  = nw => onChange({ ...config, reels: nw });
             const edit = (i,k,v) => upd(reels.map((r,idx)=>idx===i?{...r,[k]:v}:r));
-            const add  = () => upd([...reels,{id:uid(),thumb:'',src:'',visible:true}]);
+            const add  = () => upd([...reels,{id:uid(),title:'',thumb:'',src:'',visible:true}]);
+            const move = (i,d) => { const j=i+d; if(j<0||j>=reels.length) return; const nw=[...reels]; [nw[i],nw[j]]=[nw[j],nw[i]]; upd(nw); };
+            const missingUrriola = URRIOLA_REELS.filter(u => !reels.some(r => r.src === u.src));
+            const addUrriola = () => upd([...reels, ...missingUrriola.map(u => ({ ...u, id: uid() }))]);
             return (
               <div className="space-y-5">
+                <p className="text-xs text-gray-500 bg-pink-50 border border-pink-100 rounded-lg px-3 py-2">
+                  Los reels aparecen en la portada, antes de "Marcas". Después de hacer cambios, toca <strong>Guardar</strong> (arriba a la derecha).
+                </p>
                 <div className={S.card}>
-                  <div className="grid grid-cols-2 gap-4">
-                    <Field label="Frase superior"><input className={S.input} value={config.reelsEyebrow||''} onChange={e=>onChange({...config,reelsEyebrow:e.target.value})}/></Field>
-                    <Field label="Título"><input className={S.input} value={config.reelsTitle||''} onChange={e=>onChange({...config,reelsTitle:e.target.value})}/></Field>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <Field label="Frase superior"><input className={S.input} placeholder="Descubrí" value={config.reelsEyebrow||''} onChange={e=>onChange({...config,reelsEyebrow:e.target.value})}/></Field>
+                    <Field label="Título" hint="La última palabra se muestra en rosa cursiva."><input className={S.input} placeholder="GLAM en acción" value={config.reelsTitle||''} onChange={e=>onChange({...config,reelsTitle:e.target.value})}/></Field>
                   </div>
                 </div>
+
+                {missingUrriola.length > 0 && (
+                  <button onClick={addUrriola} className={`${S.btn} ${S.btnPrimary} w-full justify-center text-xs`}>
+                    <Film size={14}/> Cargar {missingUrriola.length === URRIOLA_REELS.length ? 'los' : 'los faltantes de los'} {URRIOLA_REELS.length} reels de Urriola
+                  </button>
+                )}
+
                 {reels.length === 0 && (
                   <div className="text-center py-8 text-gray-400">
                     <Film size={32} className="mx-auto mb-3 opacity-30"/>
-                    <p className="text-sm">No hay reels. Agregá el primero.</p>
+                    <p className="text-sm">Todavía no hay reels.</p>
                   </div>
                 )}
+
                 {reels.map((r,i)=>(
                   <div key={r.id} className={S.card}>
-                    <div className="flex items-center gap-3">
-                      {r.thumb && <div className="w-10 h-16 rounded-lg bg-gray-900 overflow-hidden flex-shrink-0"><img src={r.thumb} className="w-full h-full object-cover" alt={`Miniatura del reel ${r.title||''}`.trim()}/></div>}
-                      <div className="flex-1 space-y-2">
-                        <Field label="Miniatura (.jpg/.png)"><input className={S.input} placeholder="https://..." value={r.thumb||''} onChange={e=>edit(i,'thumb',e.target.value)}/></Field>
-                        <Field label="Video (.mp4/.webm)"><input className={S.input} placeholder="https://..." value={r.src||''} onChange={e=>edit(i,'src',e.target.value)}/></Field>
+                    <div className="flex gap-4">
+                      <div className="w-16 sm:w-20 aspect-[9/16] rounded-lg bg-gray-900 overflow-hidden flex-shrink-0 relative">
+                        {r.thumb
+                          ? <img src={r.thumb} className="w-full h-full object-cover" alt={`Miniatura del reel ${r.title||i+1}`}/>
+                          : r.src ? <video src={r.src} muted playsInline preload="metadata" className="w-full h-full object-cover"/>
+                          : <Film size={18} className="absolute inset-0 m-auto text-white/30"/>}
+                        <span className="absolute top-1 left-1 text-[10px] font-bold bg-black/60 text-white rounded px-1.5">{i+1}</span>
                       </div>
-                      <div className="flex flex-col gap-2 items-end">
-                        <Toggle value={r.visible} onChange={v=>edit(i,'visible',v)} label="Visible"/>
-                        <button onClick={()=>upd(reels.filter((_,idx)=>idx!==i))} className={S.btnDanger}><Trash2 size={14}/></button>
+                      <div className="flex-1 min-w-0 space-y-3">
+                        <Field label="Título (opcional)"><input className={S.input} placeholder="Ej: Rutina de 3 pasos" value={r.title||''} onChange={e=>edit(i,'title',e.target.value)}/></Field>
+                        <UploadInput label="Video (.mp4 / .webm, vertical)" value={r.src} onChange={v=>edit(i,'src',v)} accept="video/mp4,video/webm,video/quicktime" placeholder="https://… o sube el archivo"/>
+                        <UploadInput label="Miniatura (opcional)" value={r.thumb} onChange={v=>edit(i,'thumb',v)} accept="image/jpeg,image/png,image/webp" placeholder="https://… o sube una imagen"
+                          hint="Imagen que se ve antes de reproducir. Si no pones una, se usa el primer cuadro del video."/>
+                      </div>
+                      <div className="flex flex-col gap-2 items-end flex-shrink-0">
+                        <Toggle value={r.visible !== false} onChange={v=>edit(i,'visible',v)} label="Visible"/>
+                        <div className="flex gap-1">
+                          <button onClick={()=>move(i,-1)} disabled={i===0} aria-label="Subir en el orden" className="p-1.5 rounded-lg text-gray-400 hover:text-[#D2006E] hover:bg-pink-50 disabled:opacity-30"><ChevronUp size={15}/></button>
+                          <button onClick={()=>move(i,1)} disabled={i===reels.length-1} aria-label="Bajar en el orden" className="p-1.5 rounded-lg text-gray-400 hover:text-[#D2006E] hover:bg-pink-50 disabled:opacity-30"><ChevronDown size={15}/></button>
+                        </div>
+                        <button onClick={()=>{ if (window.confirm('¿Quitar este reel?')) upd(reels.filter((_,idx)=>idx!==i)); }} aria-label="Quitar reel" className={S.btnDanger}><Trash2 size={14}/></button>
                       </div>
                     </div>
                   </div>
