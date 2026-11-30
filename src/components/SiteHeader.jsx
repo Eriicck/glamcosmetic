@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ShoppingCart, Menu, X, Instagram, Facebook } from 'lucide-react';
+import { ShoppingCart, Menu, X, Instagram, Facebook, Heart } from 'lucide-react';
 import { useCart, openCart, useHydrated } from '../lib/cart';
+import { useFavs } from '../lib/favorites';
 
 const NAV_LINKS = [
   { label: 'Inicio',    href: '/' },
@@ -13,6 +14,7 @@ const NAV_LINKS = [
 // variant "solid":   siempre blanco (resto de páginas).
 export default function SiteHeader({ variant = 'solid', current = '/', instagramUrl = '#', facebookUrl = '#' }) {
   const { cartCount: liveCount } = useCart();
+  const favCount = useFavs().length;
   const hydrated  = useHydrated();
   const cartCount = hydrated ? liveCount : 0; // el HTML generado siempre muestra 0
   const [scrolled, setScrolled] = useState(false);
@@ -56,6 +58,11 @@ export default function SiteHeader({ variant = 'solid', current = '/', instagram
           </nav>
 
           <div className="flex items-center gap-1">
+            <a href="/products/?favoritos=1" aria-label={`Mis favoritos (${favCount})`} title="Mis favoritos"
+              className={`relative w-11 h-11 flex items-center justify-center rounded-full transition-colors hover:text-[#D2006E] ${light ? 'text-white' : 'text-gray-700'}`}>
+              <Heart size={19} strokeWidth={1.6}/>
+              {favCount > 0 && <span className="absolute top-0.5 right-0.5 min-w-5 h-5 px-1 bg-[#D2006E] text-white text-[11px] font-bold rounded-full flex items-center justify-center">{favCount}</span>}
+            </a>
             <button onClick={openCart} aria-label={`Abrir carrito (${cartCount} productos)`}
               className={`relative w-11 h-11 flex items-center justify-center rounded-full transition-colors hover:text-[#D2006E] ${light ? 'text-white' : 'text-gray-700'}`}>
               <ShoppingCart size={20} strokeWidth={1.5} />

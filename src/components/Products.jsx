@@ -8,6 +8,8 @@ import ProductCard from './ProductCard';
 import { subscribeProducts } from '../lib/firebase';
 import { WHATSAPP_NUMBER } from '../lib/data';
 import { unitPrice } from '../lib/cart';
+import { useFavs } from '../lib/favorites';
+import { Heart } from 'lucide-react';
 
 const lower = v => String(v || '').trim().toLowerCase();
 const createdSecs = p => p.createdAt?.seconds ?? p.createdAt?._seconds ?? 0;
@@ -39,6 +41,8 @@ export default function Products({ initialProducts = [] }) {
   const [sortBy,          setSortBy]          = useState('Destacados');
   const [filterOpen,      setFilterOpen]      = useState(false);
   const [selectedCats,    setSelectedCats]    = useState([]);
+  const [onlyFavs,        setOnlyFavs]        = useState(false);
+  const favs = useFavs();
   const [selectedBrands,  setSelectedBrands]  = useState([]);
   const [minPrice,        setMinPrice]        = useState('');
   const [maxPrice,        setMaxPrice]        = useState('');
@@ -48,8 +52,10 @@ export default function Products({ initialProducts = [] }) {
 
   // Filtro de categoría desde la URL: /products/?categoria=Labios
   useEffect(() => {
-    const cat = new URLSearchParams(window.location.search).get('categoria');
-    if (cat) setSelectedCats([cat]); // eslint-disable-line react-hooks/set-state-in-effect
+    const qs = new URLSearchParams(window.location.search);
+    if (qs.get('favoritos')) setOnlyFavs(true); // eslint-disable-line react-hooks/set-state-in-effect
+    const cat = qs.get('categoria');
+    if (cat) setSelectedCats([cat]);
   }, []);
 
   // Cerrar modal / filtros con Escape
@@ -86,6 +92,7 @@ export default function Products({ initialProducts = [] }) {
       const q = search.toLowerCase();
       list = list.filter(p=>(p.name||'').toLowerCase().includes(q)||(p.brand||'').toLowerCase().includes(q));
     }
+    if (onlyFavs)              list = list.filter(p=>favs.includes(p.id));
     if (selectedCats.length)   list = list.filter(p=>selectedCats.map(lower).includes(lower(p.category)));
     if (selectedBrands.length) list = list.filter(p=>selectedBrands.includes(p.brand));
     if (minPrice!=='') list = list.filter(p=>unitPrice(p)>=Number(minPrice));
@@ -98,7 +105,7 @@ export default function Products({ initialProducts = [] }) {
     }
     if (sortBy==='Destacados') list.sort((a,b)=>(a.stock===false)-(b.stock===false));
     return list;
-  }, [products,search,sortBy,selectedCats,selectedBrands,minPrice,maxPrice]);
+  }, [products,search,sortBy,selectedCats,selectedBrands,minPrice,maxPrice,onlyFavs,favs]);
 
   const totalPages     = Math.ceil(filtered.length/ITEMS_PER_PAGE);
   const currentProducts = filtered.slice((currentPage-1)*ITEMS_PER_PAGE, currentPage*ITEMS_PER_PAGE);
@@ -120,12 +127,18 @@ export default function Products({ initialProducts = [] }) {
         <div className="relative max-w-7xl mx-auto gutter pt-[clamp(2rem,6svh,3.5rem)] pb-[clamp(1.5rem,4svh,2.5rem)] text-center glam-reveal">
           <p className="glam-eyebrow mb-4">Catálogo</p>
           <h1 className="glam-title fs-h2 font-bold text-[#0D0D12]">
-            {selectedCats.length===1 ? <>Productos de <em className="italic font-normal text-[#D2006E] capitalize">{selectedCats[0]}</em></> : <>Todos los <em className="italic font-normal text-[#D2006E]">productos</em></>}
+            {onlyFavs ? <>Mis <em className="italic font-normal text-[#D2006E]">favoritos</em></> : selectedCats.length===1 ? <>Productos de <em className="italic font-normal text-[#D2006E] capitalize">{selectedCats[0]}</em></> : <>Todos los <em className="italic font-normal text-[#D2006E]">productos</em></>}
           </h1>
           {ALL_CATS.length > 0 && (
             <div className="mt-6 flex gap-2 justify-start md:justify-center overflow-x-auto -mx-[var(--gutter)] px-[var(--gutter)] pb-1 [scrollbar-width:none]">
-              <button onClick={()=>{setSelectedCats([]);setCurrentPage(1);}}
-                className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${selectedCats.length===0?'bg-[#0C0210] text-white border-[#0C0210]':'bg-white text-gray-700 border-pink-100 hover:border-[#D2006E]'}`}>Todo</button>
+              {favs.length > 0 && (
+                <button onClick={()=>{setOnlyFavs(v=>!v);setCurrentPage(1);}} aria-pressed={onlyFavs}
+                  className={`shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${onlyFavs?'bg-[#D2006E] text-white border-[#D2006E]':'bg-white text-gray-700 border-pink-100 hover:border-[#D2006E]'}`}>
+                  <Heart size={14} fill={onlyFavs?'currentColor':'none'}/> Favoritos ({favs.length})
+                </button>
+              )}
+              <button onClick={()=>{setSelectedCats([]);setOnlyFavs(false);setCurrentPage(1);}}
+                className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${selectedCats.length===0&&!onlyFavs?'bg-[#0C0210] text-white border-[#0C0210]':'bg-white text-gray-700 border-pink-100 hover:border-[#D2006E]'}`}>Todo</button>
               {ALL_CATS.map(c=>{
                 const on = selectedCats.map(lower).includes(lower(c));
                 return <button key={c} onClick={()=>{setSelectedCats(on?[]:[c]);setCurrentPage(1);}} aria-pressed={on}
@@ -188,7 +201,7 @@ export default function Products({ initialProducts = [] }) {
         ) : currentProducts.length===0 ? (
           <div className="text-center py-20 text-gray-400">
             <Search size={40} className="mx-auto mb-4 opacity-20"/>
-            <p className="text-sm">{hasFilters||search ? 'No hay productos con esos filtros.' : 'Todavía no hay productos publicados.'}</p>
+            <p className="text-sm">{onlyFavs ? 'Todavía no tienes favoritos. Toca el ♡ en un producto para guardarlo aquí.' : hasFilters||search ? 'No hay productos con esos filtros.' : 'Todavía no hay productos publicados.'}</p>
             {hasFilters && <button onClick={clearFilters} className="mt-3 text-xs text-[#D2006E] underline underline-offset-2">Limpiar filtros</button>}
           </div>
         ) : (
