@@ -18,17 +18,23 @@ const STATUS_KEYS = Object.keys(ORDER_STATUS);
 // ── Utilidades ─────────────────────────────────────────────
 const money = n => `$${(Number(n) || 0).toFixed(2)}`;
 const toDate = ts => ts?.toDate ? ts.toDate() : (ts?.seconds ? new Date(ts.seconds * 1000) : null);
-const fmtDate = d => d ? d.toLocaleString('es-VE', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recién';
+const fmtDate = d => d ? d.toLocaleString('es-AR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recién';
 const fullName = o => `${o.client?.nombre || ''} ${o.client?.apellido || ''}`.trim() || 'Sin nombre';
 const itemsCount = o => (o.items || []).reduce((s, i) => s + (i.quantity || 0), 0);
 
-// Teléfono venezolano a formato WhatsApp: 0412-1234567 → 584121234567
+// Teléfono argentino a formato WhatsApp (celulares: 54 + 9 + código de área + número)
+//   11 2345-6789 · 011 15 2345-6789 · +54 11 2345-6789 · +54 9 11 2345-6789 → 5491123456789
 function waNumber(phone) {
   let d = String(phone || '').replace(/\D/g, '');
   if (!d) return '';
-  if (d.startsWith('0')) d = '58' + d.slice(1);
-  else if (d.length === 10 && d.startsWith('4')) d = '58' + d;
-  return d;
+  if (d.startsWith('549')) return d;                  // ya está completo
+  if (d.startsWith('54')) d = d.slice(2);             // +54 sin el 9
+  if (d.startsWith('0')) d = d.slice(1);              // 0 de larga distancia
+  if (d.length === 12) {                              // quitar el "15" de celular tras el código de área
+    const p = [2, 3, 4].find(i => d.slice(i, i + 2) === '15');
+    if (p !== undefined) d = d.slice(0, p) + d.slice(p + 2);
+  }
+  return d.length === 10 ? '549' + d : d;            // si no se reconoce, se deja como está
 }
 
 function exportCSV(orders) {

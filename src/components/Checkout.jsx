@@ -199,7 +199,7 @@ export default function Checkout() {
     msg += `\n*📦 Entrega:* ${metodo}\n`;
     if (form.metodo === 'shipping') {
       msg += `  ${form.direccion}, ${form.ciudad}`;
-      if (form.estado) msg += `, ${form.estado}`;
+      if (form.estado) msg += `, ${form.estado}`; // provincia
       msg += '\n';
     }
     if (form.notas) msg += `\n*📝 Notas:* ${form.notas}\n`;
@@ -328,7 +328,7 @@ export default function Checkout() {
               <div className="grid sm:grid-cols-2 gap-4">
                 <Field label="Nombre"   name="nombre"   placeholder="María"    value={form.nombre}   onChange={handleChange} required error={errors.nombre}   autoComplete="given-name"/>
                 <Field label="Apellido" name="apellido" placeholder="González" value={form.apellido} onChange={handleChange} required error={errors.apellido} autoComplete="family-name"/>
-                <Field label="Teléfono / WhatsApp" name="telefono" type="tel" inputMode="tel" placeholder="0412 123 4567" value={form.telefono} onChange={handleChange}
+                <Field label="Teléfono / WhatsApp" name="telefono" type="tel" inputMode="tel" placeholder="11 2345-6789" value={form.telefono} onChange={handleChange}
                   hint="Te escribimos aquí para confirmar." autoComplete="tel"/>
                 <Field label="Email" name="email" type="email" inputMode="email" placeholder="tu@email.com" value={form.email} onChange={handleChange}
                   error={errors.email} autoComplete="email"/>
@@ -339,7 +339,7 @@ export default function Checkout() {
               <div role="radiogroup" aria-label="Forma de entrega" className="grid sm:grid-cols-2 gap-3">
                 {[
                   { value: 'shipping', Icon: Truck, label: 'Envío a domicilio', sub: 'Coordinamos el envío por WhatsApp' },
-                  { value: 'pickup',   Icon: Store, label: 'Retiro en tienda',  sub: 'Av. Díaz Moreno, Centro de Valencia' },
+                  { value: 'pickup',   Icon: Store, label: 'Retiro en tienda',  sub: 'Te pasamos la dirección por WhatsApp' },
                 ].map(({ value, Icon, label, sub }) => {
                   const on = form.metodo === value;
                   return (
@@ -362,8 +362,8 @@ export default function Checkout() {
                 <div className="mt-6 pt-6 border-t border-gray-100 grid sm:grid-cols-2 gap-4 glam-fade">
                   <Field className="sm:col-span-2" label="Dirección" name="direccion" placeholder="Av. Principal, casa o apto., punto de referencia"
                     value={form.direccion} onChange={handleChange} required error={errors.direccion} autoComplete="street-address"/>
-                  <Field label="Ciudad" name="ciudad" placeholder="Valencia" value={form.ciudad} onChange={handleChange} required error={errors.ciudad} autoComplete="address-level2"/>
-                  <Field label="Estado" name="estado" placeholder="Carabobo" value={form.estado} onChange={handleChange} autoComplete="address-level1"/>
+                  <Field label="Ciudad" name="ciudad" placeholder="CABA" value={form.ciudad} onChange={handleChange} required error={errors.ciudad} autoComplete="address-level2"/>
+                  <Field label="Provincia" name="estado" placeholder="Buenos Aires" value={form.estado} onChange={handleChange} autoComplete="address-level1"/>
                 </div>
               )}
             </Step>

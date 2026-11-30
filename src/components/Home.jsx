@@ -388,12 +388,12 @@ export default function Home({ initialConfig }) {
               <li><a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer" className="hover:text-[#FF4DA6] transition-colors">WhatsApp {WHATSAPP_DISPLAY}</a></li>
               <li>Envío a domicilio</li><li>Retiro en tienda</li>
             </ul>
-            <p className="mt-5 flex items-center gap-2 text-xs"><MapPin size={14} className="text-[#FF4DA6] flex-shrink-0"/>Venezuela</p>
+            <p className="mt-5 flex items-center gap-2 text-xs"><MapPin size={14} className="text-[#FF4DA6] flex-shrink-0"/>Argentina</p>
           </div>
         </div>
         <div className="max-w-7xl mx-auto mt-12 pt-6 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-2 text-xs">
           <p>© {year} GLAM Cosmetic. Todos los derechos reservados.</p>
-          <p>Belleza · Glamour · Venezuela</p>
+          <p>Belleza · Glamour · Argentina</p>
         </div>
       </footer>
     </div>
