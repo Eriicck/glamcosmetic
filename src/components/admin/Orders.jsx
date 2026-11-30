@@ -3,7 +3,7 @@ import {
   Search, ChevronDown, Truck, Store, Phone, Mail, MapPin, MessageCircle,
   Trash2, Download, ShoppingBag, AlertCircle, StickyNote,
 } from 'lucide-react';
-import { updateOrderStatus, deleteOrder } from '../lib/firebase';
+import { updateOrderStatus, deleteOrder } from '../../lib/firebase';
 
 // ── Estados del pedido ─────────────────────────────────────
 const ORDER_STATUS = {
@@ -71,7 +71,7 @@ function OrderCard({ order, onToast }) {
   };
 
   return (
-    <article className={`bg-white border rounded-2xl transition-shadow ${open ? 'border-[#D2006E]/40 shadow-md' : 'border-pink-100 hover:shadow-sm'}`}>
+    <article className={`bg-white border rounded-2xl transition-shadow ${open ? 'border-[#D2006E]/40 shadow-md' : 'border-gray-100 hover:shadow-sm'}`}>
       {/* Resumen */}
       <button onClick={() => setOpen(o => !o)} aria-expanded={open}
         className="w-full text-left p-4 md:p-5 flex flex-wrap md:flex-nowrap items-center gap-x-4 gap-y-2">
@@ -193,7 +193,7 @@ export default function OrdersSection({ orders, loading, error, onToast }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-gray-900 mb-1">Pedidos</h2>
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight mb-1">Pedidos</h1>
           <p className="text-sm text-gray-500">Cada pedido enviado por WhatsApp desde la tienda queda guardado aquí.</p>
         </div>
         {orders.length > 0 && (

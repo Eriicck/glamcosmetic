@@ -3,7 +3,6 @@ import { localImg } from './images';
 
 // ─── PERSISTENCIA ─────────────────────────────────────────
 export const LS_KEY      = 'glam_admin_config';
-export const IMPORT_KEY  = 'glam_import_done';
 
 export function getAdminConfig() {
   try {
